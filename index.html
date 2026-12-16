@@ -72,6 +72,7 @@ textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .sheet canvas{width:240px;height:240px;border-radius:50%;touch-action:none;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .sheet input[type=range]{width:100%;accent-color:var(--g)}
 .sheet .bt{width:100%;display:grid;gap:8px}
+.pf select{width:auto;margin-top:0;flex:none;padding:14px 8px}
 </style>
 </head>
 <body>
@@ -85,21 +86,45 @@ var CH=[{k:'wa',n:'WhatsApp',ph:'Número con indicativo, ej. 573001234567',c:'#2
 {k:'map',n:'Cómo llegar',ph:'Dirección de tu negocio',c:'#34a853',l:'Cómo llegar'},
 {k:'ot',n:'Otro enlace',ph:'Enlace, ej. minegocio.com',c:'#af52de',l:'Más información'}];
 var CATS=['Restaurante','Tienda','Belleza y peluquería','Salud','Servicios','Panadería y café','Ropa y accesorios','Taller','Otro'];
-var S={step:0,name:'',desc:'',cat:'',logo:'',val:{},act:'wa',id:'',err:''};
+var S={step:0,name:'',desc:'',cat:'',logo:'',val:{},act:'wa',cc:'CO',id:'',err:''};
 var app=document.getElementById('app');
+var CCS=[{k:'CO',f:'🇨🇴',n:'Colombia',c:'57',w:'57',len:10,g:[3,3,4],ex:'300 123 4567'},
+{k:'MX',f:'🇲🇽',n:'México',c:'52',w:'52',len:10,g:[2,4,4]},
+{k:'AR',f:'🇦🇷',n:'Argentina',c:'54',w:'549',len:10,g:[2,4,4]},
+{k:'CL',f:'🇨🇱',n:'Chile',c:'56',w:'56',len:9,g:[1,4,4]},
+{k:'PE',f:'🇵🇪',n:'Perú',c:'51',w:'51',len:9,g:[3,3,3]},
+{k:'EC',f:'🇪🇨',n:'Ecuador',c:'593',w:'593',len:9,g:[3,3,3]},
+{k:'VE',f:'🇻🇪',n:'Venezuela',c:'58',w:'58',len:10,g:[3,3,4]},
+{k:'BO',f:'🇧🇴',n:'Bolivia',c:'591',w:'591',len:8,g:[4,4]},
+{k:'PY',f:'🇵🇾',n:'Paraguay',c:'595',w:'595',len:9,g:[3,3,3]},
+{k:'UY',f:'🇺🇾',n:'Uruguay',c:'598',w:'598',len:8,g:[4,4]},
+{k:'BR',f:'🇧🇷',n:'Brasil',c:'55',w:'55',len:11,g:[2,5,4]},
+{k:'PA',f:'🇵🇦',n:'Panamá',c:'507',w:'507',len:8,g:[4,4]},
+{k:'CR',f:'🇨🇷',n:'Costa Rica',c:'506',w:'506',len:8,g:[4,4]},
+{k:'GT',f:'🇬🇹',n:'Guatemala',c:'502',w:'502',len:8,g:[4,4]},
+{k:'HN',f:'🇭🇳',n:'Honduras',c:'504',w:'504',len:8,g:[4,4]},
+{k:'SV',f:'🇸🇻',n:'El Salvador',c:'503',w:'503',len:8,g:[4,4]},
+{k:'NI',f:'🇳🇮',n:'Nicaragua',c:'505',w:'505',len:8,g:[4,4]},
+{k:'DO',f:'🇩🇴',n:'Rep. Dominicana',c:'1',w:'1',len:10,g:[3,3,4]},
+{k:'PR',f:'🇵🇷',n:'Puerto Rico',c:'1',w:'1',len:10,g:[3,3,4]},
+{k:'CU',f:'🇨🇺',n:'Cuba',c:'53',w:'53',len:8,g:[4,4]}];
+function CC(){return CCS.filter(function(x){return x.k==S.cc})[0]||CCS[0]}
+function fmt(d,g){var o=[],i=0;g.forEach(function(n){if(d.length>i)o.push(d.slice(i,i+n));i+=n});return o.join(' ')}
+function ok(k){var v=String(S.val[k]||'').trim();if(k=='wa')return v.replace(/\D/g,'').length==CC().len;return !!v}
+function fullVal(){var val={};CH.forEach(function(c){if(ok(c.k)){var v=S.val[c.k].trim();val[c.k]=c.k=='wa'?CC().w+v.replace(/\D/g,''):v}});if(val.ot&&(S.val.otn||'').trim())val.otn=S.val.otn.trim().slice(0,30);if((S.desc||'').trim())val.desc=S.desc.trim().slice(0,160);return val}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function slug(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'negocio'}
 function T(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error('tiempo'))},ms||10000)})])}
 var SB_URL='https://htnwqazenpsveduqdiej.supabase.co',SB_KEY='sb_publishable_ATsku3asLh0VnK8q6Xojzw_eCqYhJED';
 function sb(path,opt){opt=opt||{};opt.headers=Object.assign({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},opt.headers||{});return fetch(SB_URL+'/rest/v1/'+path,opt)}
 function href(k,v){v=String(v||'').trim();var h=/^https:\/\//i.test(v);
- if(k=='wa'){var d=v.replace(/\D/g,'');if(d.length==10)d='57'+d;return 'https://wa.me/'+d}
+ if(k=='wa')return 'https://wa.me/'+v.replace(/\D/g,'');
  if(k=='ig')return h?v:'https://instagram.com/'+v.replace('@','');
  if(k=='tt')return h?v:'https://tiktok.com/@'+v.replace('@','');
  if(k=='fb')return h?v:'https://facebook.com/'+v.replace('@','');
  if(k=='map')return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v);
  v=v.replace(/^https?:\/\//i,'');return 'https://'+v}
-function fl(val,k){var v=String(val[k]||'').trim();if(k=='wa'){var n=v.replace(/\D/g,'').length;return n==10||n==12}return !!v}
+function fl(val,k){var v=String(val[k]||'').trim();if(k=='wa'){return v.replace(/\D/g,'').length>=8}return !!v}
 function btns(val){return CH.filter(function(c){return fl(val,c.k)}).map(function(c){return '<a class="btn'+(c.k=='wa'?' wa':'')+'" target="_blank" rel="noopener" href="'+esc(href(c.k,val[c.k]))+'">'+esc(c.k=='ot'?(val.otn||c.l):c.l)+'</a>'}).join('')}
 function logoHtml(l,n){return /^data:image\//.test(l||'')?'<img alt="Logo" src="'+esc(l)+'">':esc((n||'U').charAt(0).toUpperCase())}
 function head(){return '<div class="brand">UNO</div><div class="bar"><i style="width:'+Math.min(100,S.step*33)+'%"></i></div>'}
@@ -133,16 +158,18 @@ function render(){
   document.getElementById('file').onchange=function(e){var f=e.target.files[0];if(f)cropper(f);e.target.value=''};
   nx.onclick=function(){go(2)};document.getElementById('bk').onclick=function(){go(0)};
  }else if(S.step==2){
-  app.innerHTML=head()+'<h2>Canales de contacto</h2><p>Toca un canal y escribe tu dato. Los completados quedan marcados.</p><div class="chips" id="chips"></div><div><label class="f" id="al" for="ai"></label><div class="pf"><span id="pre">+57</span><input type="text" id="ai" autocomplete="off"></div></div><div id="nw"><label class="f" for="an">Nombre del enlace</label><input type="text" id="an" maxlength="30" placeholder="Ej. Menú, Catálogo, Reservas" autocomplete="off"></div><div class="end"><button class="btn" id="nx">Publicar mi página</button><button class="btn alt sm" id="bk">Atrás</button><p class="msg" id="er"></p></div>';
-  var ai=document.getElementById('ai'),an=document.getElementById('an'),nx=document.getElementById('nx');
-  function any(){return CH.some(function(c){return fl(S.val,c.k)})}
-  function chips(){document.getElementById('chips').innerHTML=CH.map(function(c){var on=fl(S.val,c.k);return '<button class="chip'+(S.act==c.k?' act':'')+'" data-k="'+c.k+'"><i style="background:'+c.c+'"></i>'+c.n+(on?'<b>✓</b>':'')+'</button>'}).join('');
+  app.innerHTML=head()+'<h2>Canales de contacto</h2><p>Toca un canal y escribe tu dato. Los completados quedan marcados.</p><div class="chips" id="chips"></div><div><label class="f" id="al" for="ai"></label><div class="pf"><select id="cc" aria-label="País"></select><input type="text" id="ai" autocomplete="off"></div></div><div id="nw"><label class="f" for="an">Nombre del enlace</label><input type="text" id="an" maxlength="30" placeholder="Ej. Menú, Catálogo, Reservas" autocomplete="off"></div><div class="end"><button class="btn" id="nx">Publicar mi página</button><button class="btn alt sm" id="bk">Atrás</button><p class="msg" id="er"></p></div>';
+  var ai=document.getElementById('ai'),an=document.getElementById('an'),cc=document.getElementById('cc'),nx=document.getElementById('nx');
+  cc.innerHTML=CCS.map(function(k){return '<option value="'+k.k+'">'+k.f+' +'+k.c+'</option>'}).join('');cc.value=CC().k;
+  function any(){return CH.some(function(c){return ok(c.k)})}
+  function chips(){document.getElementById('chips').innerHTML=CH.map(function(c){var on=ok(c.k);return '<button class="chip'+(S.act==c.k?' act':'')+'" data-k="'+c.k+'"><i style="background:'+c.c+'"></i>'+c.n+(on?'<b>✓</b>':'')+'</button>'}).join('');
    document.querySelectorAll('.chip').forEach(function(b){b.onclick=function(){S.act=b.dataset.k;chips();field();ai.focus()}});
    nx.disabled=!any()}
-  function field(){var c=CH.filter(function(x){return x.k==S.act})[0],wa=c.k=='wa';document.getElementById('al').textContent=c.n;document.getElementById('pre').classList.toggle('hide',!wa);document.getElementById('nw').classList.toggle('hide',c.k!='ot');ai.placeholder=wa?'300 123 4567':c.ph;ai.setAttribute('inputmode',wa?'numeric':'text');ai.value=S.val[c.k]||'';an.value=S.val.otn||''}
-  function mark(){var d=document.querySelector('.chip.act'),on=fl(S.val,S.act),b=d.querySelector('b');if(on&&!b)d.insertAdjacentHTML('beforeend','<b>✓</b>');if(!on&&b)b.remove();nx.disabled=!any()}
-  ai.oninput=function(){if(S.act=='wa'){var d=ai.value.replace(/\D/g,'').slice(0,10);ai.value=[d.slice(0,3),d.slice(3,6),d.slice(6,10)].filter(Boolean).join(' ')}S.val[S.act]=ai.value;mark()};
+  function field(){var c=CH.filter(function(x){return x.k==S.act})[0],wa=c.k=='wa',C=CC();document.getElementById('al').textContent=wa?'WhatsApp · '+C.n:c.n;cc.classList.toggle('hide',!wa);document.getElementById('nw').classList.toggle('hide',c.k!='ot');ai.placeholder=wa?(C.ex||fmt('12345678901'.slice(0,C.len),C.g)):c.ph;ai.setAttribute('inputmode',wa?'numeric':'text');ai.value=S.val[c.k]||'';an.value=S.val.otn||''}
+  function mark(){var d=document.querySelector('.chip.act'),on=ok(S.act),b=d.querySelector('b');if(on&&!b)d.insertAdjacentHTML('beforeend','<b>✓</b>');if(!on&&b)b.remove();nx.disabled=!any()}
+  ai.oninput=function(){if(S.act=='wa'){var C=CC(),d=ai.value.replace(/\D/g,'').slice(0,C.len);ai.value=fmt(d,C.g)}S.val[S.act]=ai.value;mark()};
   an.oninput=function(){S.val.otn=an.value};
+  cc.onchange=function(){S.cc=cc.value;var C=CC(),d=String(S.val.wa||'').replace(/\D/g,'').slice(0,C.len);S.val.wa=fmt(d,C.g);field();mark()};
   chips();field();
   document.getElementById('bk').onclick=function(){go(1)};
   nx.onclick=async function(){nx.disabled=true;nx.textContent='Publicando…';
@@ -150,7 +177,7 @@ function render(){
  }else{live()}
 }
 async function save(){
- var val={};CH.forEach(function(c){if(fl(S.val,c.k)){var v=S.val[c.k].trim();val[c.k]=c.k=='wa'?'57'+v.replace(/\D/g,''):v}});if(val.ot&&(S.val.otn||'').trim())val.otn=S.val.otn.trim().slice(0,30);if((S.desc||'').trim())val.desc=S.desc.trim().slice(0,160);
+ var val=fullVal();
  var base=slug(S.name),id=base,i=1;
  while(i<30){
   var r=await T(sb('negocios',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:id,name:S.name,cat:S.cat,logo:S.logo||'',val:val})}));
@@ -160,7 +187,7 @@ async function save(){
  throw new Error('nombre')}
 function live(){
  var link=location.href.split('#')[0]+'#'+S.id;
- app.innerHTML=head().replace(/width:\d+%/,'width:100%')+'<span class="live">Página publicada</span><div class="page"><div class="hd"><div class="logo">'+logoHtml(S.logo,S.name)+'</div><div><h3>'+esc(S.name)+'</h3><p>'+esc(S.cat)+'</p></div></div>'+((S.desc||'').trim()?'<p class="ds">'+esc(S.desc.trim())+'</p>':'')+'<div class="grid">'+btns(S.val)+'</div></div><div class="share"><div id="qr"></div><div class="col"><div class="lnk">'+esc(link)+'</div><button class="btn sm" id="cp">Copiar enlace</button><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Conoce '+S.name+': '+link)+'">Compartir en WhatsApp</a></div></div><div class="end"><button class="btn alt sm" id="ed">Crear otra página</button></div>';
+ app.innerHTML=head().replace(/width:\d+%/,'width:100%')+'<span class="live">Página publicada</span><div class="page"><div class="hd"><div class="logo">'+logoHtml(S.logo,S.name)+'</div><div><h3>'+esc(S.name)+'</h3><p>'+esc(S.cat)+'</p></div></div>'+((S.desc||'').trim()?'<p class="ds">'+esc(S.desc.trim())+'</p>':'')+'<div class="grid">'+btns(fullVal())+'</div></div><div class="share"><div id="qr"></div><div class="col"><div class="lnk">'+esc(link)+'</div><button class="btn sm" id="cp">Copiar enlace</button><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Conoce '+S.name+': '+link)+'">Compartir en WhatsApp</a></div></div><div class="end"><button class="btn alt sm" id="ed">Crear otra página</button></div>';
  try{var q=qrcode(0,'M');q.addData(link);q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){document.getElementById('qr').classList.add('hide')}
  var cp=document.getElementById('cp');
  cp.onclick=function(){try{navigator.clipboard.writeText(link).then(function(){cp.textContent='Enlace copiado'},function(){cp.textContent='Mantén presionado el enlace'})}catch(e){cp.textContent='Mantén presionado el enlace'}};
