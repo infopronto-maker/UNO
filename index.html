@@ -79,6 +79,8 @@ textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .code b{font-size:1.15rem;letter-spacing:.12em}
 .code .btn{width:auto;padding:10px 16px}
 .pin{text-align:center;font-size:2rem;letter-spacing:.35em;font-weight:600}
+.top{display:flex;align-items:center;justify-content:space-between}
+.ic{width:40px;height:40px;border-radius:50%;border:0;background:var(--surface);color:var(--g);display:grid;place-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -193,6 +195,15 @@ function pinSheet(done){
  pk.onclick=function(){var v=pn.value;ov.remove();done(v)};
  ov.querySelector('#ps').onclick=function(){ov.remove();done('')};
 }
+var ICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+function pageLink(id){return location.origin+location.pathname+'#'+id}
+function shareLink(link,name,btn){var data={title:name,text:'Conoce '+name,url:link};if(navigator.share){navigator.share(data).catch(function(){});return}try{navigator.clipboard.writeText(link);if(btn)btn.textContent='Enlace copiado'}catch(e){if(btn)btn.textContent='Mantén presionado el enlace'}}
+function qrPng(link,name,cb){
+ var q=qrcode(0,'M');q.addData(link);q.make();var n=q.getModuleCount(),cell=Math.floor(840/n),sz=cell*n,W=1000,H=1160,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';var ox=(W-sz)/2,oy=60;
+ for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
+ x.fillStyle='#1d1d1f';x.textAlign='center';x.font='700 56px -apple-system,Helvetica,Arial,sans-serif';x.fillText(name.slice(0,28),W/2,oy+sz+110);
+ x.fillStyle='#6e6e73';x.font='400 34px -apple-system,Helvetica,Arial,sans-serif';x.fillText('Escanea y conoce nuestra página',W/2,oy+sz+170);
+ c.toBlob(cb,'image/png')}
 function genCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(10);crypto.getRandomValues(b);return Array.prototype.map.call(b,function(x){return a[x%32]}).join('')}
 async function sha(t){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.prototype.map.call(new Uint8Array(h),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
 async function save(pin){
@@ -206,11 +217,15 @@ async function save(pin){
   i++;id=base+'-'+i}
  throw new Error('nombre')}
 function live(){
- var link=location.href.split('#')[0]+'#'+S.id;
- app.innerHTML=head().replace(/width:\d+%/,'width:100%')+'<span class="live">'+(S.editId?'Cambios guardados':'Página publicada')+'</span><div class="page"><div class="hd"><div class="logo">'+logoHtml(S.logo,S.name)+'</div><div><h3>'+esc(S.name)+'</h3><p>'+esc(S.cat)+'</p></div></div>'+((S.desc||'').trim()?'<p class="ds">'+esc(S.desc.trim())+'</p>':'')+'<div class="grid">'+btns(fullVal())+'</div></div><div class="share"><div id="qr"></div><div class="col"><div class="lnk">'+esc(link)+'</div><button class="btn sm" id="cp">Copiar enlace</button><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Conoce '+S.name+': '+link)+'">Compartir en WhatsApp</a></div></div><div class="end">'+(S.code&&!S.editId?(S.hasPin?'<div class="code"><div><span>Tu clave para editar</span><b>'+esc(S.code)+'</b></div></div><p class="msg">Para editar: abre tu página y toca "¿Eres el dueño? Editar".</p>':'<p class="msg">Podrás editar tu página desde este teléfono.</p>'):'')+'<button class="btn alt sm" id="ed">'+(S.editId?'Ver mi página':'Crear otra página')+'</button></div>';
+ var link=pageLink(S.id);
+ app.innerHTML=head().replace(/width:\d+%/,'width:100%')+'<span class="live">'+(S.editId?'Cambios guardados':'Página publicada')+'</span><div class="page"><div class="hd"><div class="logo">'+logoHtml(S.logo,S.name)+'</div><div><h3>'+esc(S.name)+'</h3><p>'+esc(S.cat)+'</p></div></div>'+((S.desc||'').trim()?'<p class="ds">'+esc(S.desc.trim())+'</p>':'')+'<div class="grid">'+btns(fullVal())+'</div></div><div class="share"><div id="qr"></div><div class="col"><div class="lnk">'+esc(link)+'</div><button class="btn sm" id="sh">Compartir</button><button class="btn alt sm" id="dl">Descargar QR</button></div></div><div class="end">'+(S.code&&!S.editId?(S.hasPin?'<div class="code"><div><span>Tu clave para editar</span><b>'+esc(S.code)+'</b></div></div><p class="msg">Para editar: abre tu página y toca "¿Eres el dueño? Editar".</p>':'<p class="msg">Podrás editar tu página desde este teléfono.</p>'):'')+'<button class="btn alt sm" id="ed">'+(S.editId?'Ver mi página':'Crear otra página')+'</button></div>';
  try{var q=qrcode(0,'M');q.addData(link);q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){document.getElementById('qr').classList.add('hide')}
- var cp=document.getElementById('cp');
- cp.onclick=function(){try{navigator.clipboard.writeText(link).then(function(){cp.textContent='Enlace copiado'},function(){cp.textContent='Mantén presionado el enlace'})}catch(e){cp.textContent='Mantén presionado el enlace'}};
+
+ var qb=null;try{qrPng(link,S.name,function(b){qb=b})}catch(e){}
+ document.getElementById('sh').onclick=function(){shareLink(link,S.name,this)};
+ document.getElementById('dl').onclick=function(){var b=qb;if(!b)return;var f=null;try{f=new File([b],'qr-'+S.id+'.png',{type:'image/png'})}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){})}
+  else{var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='qr-'+S.id+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}};
  document.getElementById('ed').onclick=function(){if(S.editId){S=blank();render()}else{S=blank();go(1)}};
 }
 async function tryCode(id,code){var r=await T(sb('rpc/validar_codigo',{method:'POST',body:JSON.stringify({p_id:id,p_codigo:code})}));if(!r.ok)throw 0;return await r.json()}
@@ -241,7 +256,7 @@ async function customer(id){
  try{var r=await T(sb('negocios?id=eq.'+encodeURIComponent(id)+'&select=name,cat,logo,val'));if(!r.ok)throw 0;var a=await r.json();
   if(!a.length){app.innerHTML='<div class="brand">UNO</div><div style="margin:auto;text-align:center"><h2>No encontramos esta página</h2><p style="margin-top:8px">Revisa que el enlace esté completo.</p></div>';return}
   var d=a[0];
-  app.className='cust';app.innerHTML='<div class="brand">UNO</div><div><div class="logo">'+logoHtml(d.logo,d.name)+'</div><h2 style="margin-top:12px">'+esc(d.name)+'</h2><p>'+esc(d.cat)+'</p>'+(d.val&&d.val.desc?'<p class="ds">'+esc(d.val.desc)+'</p>':'')+'</div><div class="grid">'+btns(d.val||{})+'</div><p class="msg">Hecho con UNO</p><button class="lk" id="own">¿Eres el dueño? Editar</button>';document.getElementById('own').onclick=function(){showCode(id,d)};
+  app.className='cust';app.innerHTML='<div class="top"><div class="brand">UNO</div><button class="ic" id="sh" aria-label="Compartir">'+ICO+'</button></div><div><div class="logo">'+logoHtml(d.logo,d.name)+'</div><h2 style="margin-top:12px">'+esc(d.name)+'</h2><p>'+esc(d.cat)+'</p>'+(d.val&&d.val.desc?'<p class="ds">'+esc(d.val.desc)+'</p>':'')+'</div><div class="grid">'+btns(d.val||{})+'</div><p class="msg">Hecho con UNO</p><button class="lk" id="own">¿Eres el dueño? Editar</button>';document.getElementById('own').onclick=function(){showCode(id,d)};document.getElementById('sh').onclick=function(){shareLink(pageLink(id),d.name)};
  }catch(e){app.innerHTML='<div class="brand">UNO</div><div style="margin:auto;text-align:center"><h2>No se pudo abrir</h2><p style="margin-top:8px">Revisa tu conexión e inténtalo otra vez.</p></div>'}
 }
 window.addEventListener('hashchange',function(){app.className='';render()});
