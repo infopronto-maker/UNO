@@ -73,6 +73,12 @@ textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .sheet input[type=range]{width:100%;accent-color:var(--g)}
 .sheet .bt{width:100%;display:grid;gap:8px}
 .pf select{width:auto;margin-top:0;flex:none;padding:14px 8px}
+.lk{background:none;border:0;color:var(--g);font-family:inherit;font-size:.9rem;cursor:pointer;padding:8px;text-align:center}
+.code{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border-radius:18px;padding:12px 14px}
+.code span{display:block;font-size:.8rem;color:var(--mute)}
+.code b{font-size:1.15rem;letter-spacing:.12em}
+.code .btn{width:auto;padding:10px 16px}
+.pin{text-align:center;font-size:2rem;letter-spacing:.35em;font-weight:600}
 </style>
 </head>
 <body>
@@ -86,7 +92,8 @@ var CH=[{k:'wa',n:'WhatsApp',ph:'Número con indicativo, ej. 573001234567',c:'#2
 {k:'map',n:'Cómo llegar',ph:'Dirección de tu negocio',c:'#34a853',l:'Cómo llegar'},
 {k:'ot',n:'Otro enlace',ph:'Enlace, ej. minegocio.com',c:'#af52de',l:'Más información'}];
 var CATS=['Restaurante','Tienda','Belleza y peluquería','Salud','Servicios','Panadería y café','Ropa y accesorios','Taller','Otro'];
-var S={step:0,name:'',desc:'',cat:'',logo:'',val:{},act:'wa',cc:'CO',id:'',err:''};
+function blank(){return {step:0,name:'',desc:'',cat:'',logo:'',val:{},act:'wa',cc:'CO',id:'',err:'',editId:'',code:''}}
+var S=blank();
 var app=document.getElementById('app');
 var CCS=[{k:'CO',f:'🇨🇴',n:'Colombia',c:'57',w:'57',len:10,g:[3,3,4],ex:'300 123 4567'},
 {k:'MX',f:'🇲🇽',n:'México',c:'52',w:'52',len:10,g:[2,4,4]},
@@ -146,7 +153,7 @@ function openCrop(im){
  ov.querySelector('#ok').onclick=function(){var c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(cv,0,0,160,160);S.logo=c.toDataURL('image/jpeg',.82);ov.remove();var lg=document.getElementById('lg');if(lg)lg.innerHTML=logoHtml(S.logo)};
 }
 function render(){
- if(location.hash.length>1){return customer(location.hash.slice(1))}
+ if(location.hash.length>1&&!S.editId){return customer(location.hash.slice(1))}
  if(S.step==0){
   app.innerHTML='<div class="brand">UNO</div><div><h1>Tu negocio en un solo lugar.</h1><p style="margin-top:10px">Crea la página digital de tu negocio en un minuto, sin saber de tecnología.</p></div><div class="rows"><div class="row r1">WhatsApp</div><div class="row r2">Instagram</div><div class="row r3">Facebook</div><div class="row r4">YouTube</div><div class="row r5">Cómo llegar</div></div><div class="end"><button class="btn" id="go">Crear mi página</button></div>';
   document.getElementById('go').onclick=function(){go(1)};
@@ -156,9 +163,9 @@ function render(){
   function chk(){S.name=nm.value.trim();S.cat=ct.value;S.desc=ds.value;nx.disabled=!(S.name&&S.cat)}
   nm.oninput=chk;ct.onchange=chk;ds.oninput=chk;chk();
   document.getElementById('file').onchange=function(e){var f=e.target.files[0];if(f)cropper(f);e.target.value=''};
-  nx.onclick=function(){go(2)};document.getElementById('bk').onclick=function(){go(0)};
+  nx.onclick=function(){go(2)};document.getElementById('bk').onclick=function(){if(S.editId){S=blank();render()}else go(0)};
  }else if(S.step==2){
-  app.innerHTML=head()+'<h2>Canales de contacto</h2><p>Toca un canal y escribe tu dato. Los completados quedan marcados.</p><div class="chips" id="chips"></div><div><label class="f" id="al" for="ai"></label><div class="pf"><select id="cc" aria-label="País"></select><input type="text" id="ai" autocomplete="off"></div></div><div id="nw"><label class="f" for="an">Nombre del enlace</label><input type="text" id="an" maxlength="30" placeholder="Ej. Menú, Catálogo, Reservas" autocomplete="off"></div><div class="end"><button class="btn" id="nx">Publicar mi página</button><button class="btn alt sm" id="bk">Atrás</button><p class="msg" id="er"></p></div>';
+  app.innerHTML=head()+'<h2>Canales de contacto</h2><p>Toca un canal y escribe tu dato. Los completados quedan marcados.</p><div class="chips" id="chips"></div><div><label class="f" id="al" for="ai"></label><div class="pf"><select id="cc" aria-label="País"></select><input type="text" id="ai" autocomplete="off"></div></div><div id="nw"><label class="f" for="an">Nombre del enlace</label><input type="text" id="an" maxlength="30" placeholder="Ej. Menú, Catálogo, Reservas" autocomplete="off"></div><div class="end"><button class="btn" id="nx">'+(S.editId?'Guardar cambios':'Publicar mi página')+'</button><button class="btn alt sm" id="bk">Atrás</button><p class="msg" id="er"></p></div>';
   var ai=document.getElementById('ai'),an=document.getElementById('an'),cc=document.getElementById('cc'),nx=document.getElementById('nx');
   cc.innerHTML=CCS.map(function(k){return '<option value="'+k.k+'">'+k.f+' +'+k.c+'</option>'}).join('');cc.value=CC().k;
   function any(){return CH.some(function(c){return ok(c.k)})}
@@ -172,33 +179,69 @@ function render(){
   cc.onchange=function(){S.cc=cc.value;var C=CC(),d=String(S.val.wa||'').replace(/\D/g,'').slice(0,C.len);S.val.wa=fmt(d,C.g);field();mark()};
   chips();field();
   document.getElementById('bk').onclick=function(){go(1)};
-  nx.onclick=async function(){nx.disabled=true;nx.textContent='Publicando…';
-   try{S.id=await T(save());go(3)}catch(e){nx.disabled=false;nx.textContent='Publicar mi página';document.getElementById('er').textContent='No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'}};
+  async function publish(pin){nx.disabled=true;nx.textContent='Publicando…';
+   try{S.id=await T(save(pin));go(3)}catch(e){nx.disabled=false;nx.textContent=S.editId?'Guardar cambios':'Publicar mi página';document.getElementById('er').textContent='No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'}}
+  nx.onclick=function(){if(S.editId)publish();else pinSheet(publish)};
  }else{live()}
 }
-async function save(){
+function pinSheet(done){
+ var ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML='<div class="sheet"><h2>Crea tu clave</h2><p>6 números para editar tu página cuando quieras.</p><input type="text" id="pn" class="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="······" aria-label="Clave de 6 números"><div class="bt"><button class="btn" id="pk" disabled>Publicar</button><button class="btn alt sm" id="ps">Omitir por ahora</button></div></div>';
+ document.body.appendChild(ov);
+ var pn=ov.querySelector('#pn'),pk=ov.querySelector('#pk');pn.focus();
+ pn.oninput=function(){pn.value=pn.value.replace(/\D/g,'').slice(0,6);pk.disabled=pn.value.length!=6};
+ pk.onclick=function(){var v=pn.value;ov.remove();done(v)};
+ ov.querySelector('#ps').onclick=function(){ov.remove();done('')};
+}
+function genCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(10);crypto.getRandomValues(b);return Array.prototype.map.call(b,function(x){return a[x%32]}).join('')}
+async function sha(t){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.prototype.map.call(new Uint8Array(h),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+async function save(pin){
  var val=fullVal();
- var base=slug(S.name),id=base,i=1;
+ if(S.editId){var r0=await T(sb('rpc/editar_negocio',{method:'POST',body:JSON.stringify({p_id:S.editId,p_codigo:S.code,p_name:S.name,p_cat:S.cat,p_logo:S.logo||'',p_val:val})}));if(!r0.ok)throw new Error('http '+r0.status);if(!(await r0.json()))throw new Error('codigo');return S.editId}
+ var code=pin||genCode(),hash=await sha(code),base=slug(S.name),id=base,i=1;
  while(i<30){
-  var r=await T(sb('negocios',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:id,name:S.name,cat:S.cat,logo:S.logo||'',val:val})}));
-  if(r.ok)return id;
+  var r=await T(sb('negocios',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:id,name:S.name,cat:S.cat,logo:S.logo||'',val:val,edit_hash:hash})}));
+  if(r.ok){S.code=code;S.hasPin=!!pin;try{localStorage.setItem('uno_'+id,code)}catch(e){}return id}
   if(r.status!=409)throw new Error('http '+r.status);
   i++;id=base+'-'+i}
  throw new Error('nombre')}
 function live(){
  var link=location.href.split('#')[0]+'#'+S.id;
- app.innerHTML=head().replace(/width:\d+%/,'width:100%')+'<span class="live">Página publicada</span><div class="page"><div class="hd"><div class="logo">'+logoHtml(S.logo,S.name)+'</div><div><h3>'+esc(S.name)+'</h3><p>'+esc(S.cat)+'</p></div></div>'+((S.desc||'').trim()?'<p class="ds">'+esc(S.desc.trim())+'</p>':'')+'<div class="grid">'+btns(fullVal())+'</div></div><div class="share"><div id="qr"></div><div class="col"><div class="lnk">'+esc(link)+'</div><button class="btn sm" id="cp">Copiar enlace</button><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Conoce '+S.name+': '+link)+'">Compartir en WhatsApp</a></div></div><div class="end"><button class="btn alt sm" id="ed">Crear otra página</button></div>';
+ app.innerHTML=head().replace(/width:\d+%/,'width:100%')+'<span class="live">'+(S.editId?'Cambios guardados':'Página publicada')+'</span><div class="page"><div class="hd"><div class="logo">'+logoHtml(S.logo,S.name)+'</div><div><h3>'+esc(S.name)+'</h3><p>'+esc(S.cat)+'</p></div></div>'+((S.desc||'').trim()?'<p class="ds">'+esc(S.desc.trim())+'</p>':'')+'<div class="grid">'+btns(fullVal())+'</div></div><div class="share"><div id="qr"></div><div class="col"><div class="lnk">'+esc(link)+'</div><button class="btn sm" id="cp">Copiar enlace</button><a class="btn alt sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Conoce '+S.name+': '+link)+'">Compartir en WhatsApp</a></div></div><div class="end">'+(S.code&&!S.editId?(S.hasPin?'<div class="code"><div><span>Tu clave para editar</span><b>'+esc(S.code)+'</b></div></div><p class="msg">Para editar: abre tu página y toca "¿Eres el dueño? Editar".</p>':'<p class="msg">Podrás editar tu página desde este teléfono.</p>'):'')+'<button class="btn alt sm" id="ed">'+(S.editId?'Ver mi página':'Crear otra página')+'</button></div>';
  try{var q=qrcode(0,'M');q.addData(link);q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){document.getElementById('qr').classList.add('hide')}
  var cp=document.getElementById('cp');
  cp.onclick=function(){try{navigator.clipboard.writeText(link).then(function(){cp.textContent='Enlace copiado'},function(){cp.textContent='Mantén presionado el enlace'})}catch(e){cp.textContent='Mantén presionado el enlace'}};
- document.getElementById('ed').onclick=function(){S={step:1,name:'',desc:'',cat:'',logo:'',val:{},act:'wa',id:'',err:''};go(1)};
+ document.getElementById('ed').onclick=function(){if(S.editId){S=blank();render()}else{S=blank();go(1)}};
 }
+async function tryCode(id,code){var r=await T(sb('rpc/validar_codigo',{method:'POST',body:JSON.stringify({p_id:id,p_codigo:code})}));if(!r.ok)throw 0;return await r.json()}
+function showCode(id,d){
+ var st='';try{st=localStorage.getItem('uno_'+id)||''}catch(e){}
+ app.className='';
+ if(st){app.innerHTML='<div class="brand">UNO</div><p style="margin:auto;text-align:center">Abriendo el editor…</p>';
+  tryCode(id,st).then(function(g){if(g)loadEdit(id,d,st);else askCode(id,d)}).catch(function(){askCode(id,d)});return}
+ askCode(id,d)}
+function askCode(id,d){
+ app.className='';
+ app.innerHTML='<div class="brand">UNO</div><div><h2>Editar mi página</h2><p style="margin-top:8px">Escribe tu clave de 6 números.</p></div><div><input type="text" id="cd" class="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="······" aria-label="Clave de 6 números"></div><div class="end"><button class="btn" id="vc" disabled>Continuar</button><button class="btn alt sm" id="cn">Cancelar</button><p class="msg" id="er"></p></div>';
+ var cd=document.getElementById('cd'),vc=document.getElementById('vc'),er=document.getElementById('er');cd.focus();
+ cd.oninput=function(){cd.value=cd.value.replace(/\D/g,'').slice(0,6);vc.disabled=cd.value.length!=6;er.textContent=''};
+ document.getElementById('cn').onclick=function(){render()};
+ vc.onclick=async function(){var code=cd.value;vc.disabled=true;
+  try{var g=await tryCode(id,code);if(!g){vc.disabled=false;er.textContent='Esa clave no coincide. Si fallas varias veces, espera 30 minutos.';return}loadEdit(id,d,code)}
+  catch(e){vc.disabled=false;er.textContent='No se pudo verificar. Revisa tu conexión.'}}}
+function loadEdit(id,d,code){
+ var v=d.val||{};
+ S=blank();S.step=1;S.name=d.name;S.cat=d.cat;S.logo=d.logo||'';S.desc=v.desc||'';S.id=id;S.editId=id;S.code=code;
+ CH.forEach(function(c){if(c.k!='wa'&&v[c.k])S.val[c.k]=v[c.k]});if(v.otn)S.val.otn=v.otn;
+ if(v.wa){var dg=String(v.wa).replace(/\D/g,''),m=CCS.slice().sort(function(a,b){return b.w.length-a.w.length}).filter(function(k){return dg.indexOf(k.w)==0&&dg.length-k.w.length==k.len})[0];if(m){S.cc=m.k;S.val.wa=fmt(dg.slice(m.w.length),m.g)}}
+ try{localStorage.setItem('uno_'+id,code)}catch(e){}
+ render()}
 async function customer(id){
  app.innerHTML='<div class="brand">UNO</div><p style="margin:auto;text-align:center">Cargando…</p>';
  try{var r=await T(sb('negocios?id=eq.'+encodeURIComponent(id)+'&select=name,cat,logo,val'));if(!r.ok)throw 0;var a=await r.json();
   if(!a.length){app.innerHTML='<div class="brand">UNO</div><div style="margin:auto;text-align:center"><h2>No encontramos esta página</h2><p style="margin-top:8px">Revisa que el enlace esté completo.</p></div>';return}
   var d=a[0];
-  app.className='cust';app.innerHTML='<div class="brand">UNO</div><div><div class="logo">'+logoHtml(d.logo,d.name)+'</div><h2 style="margin-top:12px">'+esc(d.name)+'</h2><p>'+esc(d.cat)+'</p>'+(d.val&&d.val.desc?'<p class="ds">'+esc(d.val.desc)+'</p>':'')+'</div><div class="grid">'+btns(d.val||{})+'</div><p class="msg">Hecho con UNO</p>';
+  app.className='cust';app.innerHTML='<div class="brand">UNO</div><div><div class="logo">'+logoHtml(d.logo,d.name)+'</div><h2 style="margin-top:12px">'+esc(d.name)+'</h2><p>'+esc(d.cat)+'</p>'+(d.val&&d.val.desc?'<p class="ds">'+esc(d.val.desc)+'</p>':'')+'</div><div class="grid">'+btns(d.val||{})+'</div><p class="msg">Hecho con UNO</p><button class="lk" id="own">¿Eres el dueño? Editar</button>';document.getElementById('own').onclick=function(){showCode(id,d)};
  }catch(e){app.innerHTML='<div class="brand">UNO</div><div style="margin:auto;text-align:center"><h2>No se pudo abrir</h2><p style="margin-top:8px">Revisa tu conexión e inténtalo otra vez.</p></div>'}
 }
 window.addEventListener('hashchange',function(){app.className='';render()});
