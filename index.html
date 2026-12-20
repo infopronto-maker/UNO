@@ -146,6 +146,10 @@ textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .lk2{background:none;border:0;padding:0;color:var(--g);font:inherit;cursor:pointer;text-decoration:underline}
 .cnt{float:right;font-weight:500;color:var(--mute);font-size:.85rem}
 .pub .who h2{font-size:28px;margin-top:8px}
+body.pc{background:#eef0f4}
+@media(prefers-color-scheme:dark){body.pc{background:#1c1c1e}}
+.pubc{padding:10px 12px;gap:0}
+.card{flex:1 0 auto;display:flex;flex-direction:column;background:var(--bg);border-radius:30px;overflow:hidden;box-shadow:0 24px 40px -24px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.04)}
 </style>
 </head>
 <body>
@@ -267,7 +271,7 @@ function idHero(){return hero(okPal(S.pal)?S.pal:DEF,'idh','<div class="tp"><b>U
 function repaintId(){var h=document.getElementById('hz');if(h)h.innerHTML=idHero();var l=document.getElementById('lgi');if(l)l.innerHTML=logoBox(S.logo,'+',okPal(S.pal)?S.pal:DEF,'var(--lg)')}
 function render(){
  if(location.hash.length>1&&!S.editId){return customer(location.hash.slice(1))}
- app.className=S.step<3?'pub':'';
+ document.body.className='';app.className=S.step<3?'pub':'';
  if(S.step==0){
   app.innerHTML=hero(DEF,'ld','<div class="tp"><b>UNO</b></div>')+'<div class="pd"><h1 class="big">Tu negocio<br>en un<br>solo lugar.</h1><p class="sub">Crea la página digital de tu negocio en un minuto, sin saber de tecnología.</p></div><div class="bands" style="--n:5;--rsv:430px">'+['wa','ig','fb','yt','map'].map(function(k){return bd(k,DEF)}).join('')+'</div><div class="pd end2"><button class="cta" id="go">Crear mi página</button></div>';
   document.getElementById('go').onclick=function(){go(1)};
@@ -351,12 +355,12 @@ function live(){
 async function tryCode(id,code){var r=await T(sb('rpc/validar_codigo',{method:'POST',body:JSON.stringify({p_id:id,p_codigo:code})}));if(!r.ok)throw 0;return await r.json()}
 function showCode(id,d){
  var st='';try{st=localStorage.getItem('uno_'+id)||''}catch(e){}
- app.className='';
+ document.body.className='';app.className='';
  if(st){app.innerHTML='<div class="brand">UNO</div><p style="margin:auto;text-align:center">Abriendo el editor…</p>';
   tryCode(id,st).then(function(g){if(g)loadEdit(id,d,st);else askCode(id,d)}).catch(function(){askCode(id,d)});return}
  askCode(id,d)}
 function askCode(id,d){
- app.className='';
+ document.body.className='';app.className='';
  app.innerHTML='<div class="brand">UNO</div><div><h2>Editar mi página</h2><p style="margin-top:8px">Escribe tu clave de 6 números.</p></div><div><input type="text" id="cd" class="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="······" aria-label="Clave de 6 números"></div><div class="end"><button class="btn" id="vc" disabled>Continuar</button><button class="btn alt sm" id="cn">Cancelar</button><p class="msg" id="er"></p></div>';
  var cd=document.getElementById('cd'),vc=document.getElementById('vc'),er=document.getElementById('er');cd.focus();
  cd.oninput=function(){cd.value=cd.value.replace(/\D/g,'').slice(0,6);vc.disabled=cd.value.length!=6;er.textContent=''};
@@ -379,8 +383,8 @@ async function customer(id){
   if(!pal&&d.logo)pal=await new Promise(function(res){palette(d.logo,res)});
   pal=pal||DEF;
   var n=Math.max(1,Math.min(6,CH.filter(function(c){return fl(v,c.k)}).length));
-  app.className='pub';
-  app.innerHTML=hero(pal,'pg','<div class="tp"><b>UNO</b><button class="ic" id="sh" aria-label="Compartir">'+ICO+'</button></div>')+'<div class="who">'+logoBox(d.logo,d.name,pal,'var(--lg)')+'<h2>'+esc(d.name)+'</h2><span class="pill" style="background:'+tintOf(pal[0])+';color:'+inkOf(pal[0])+'">'+esc(d.cat)+'</span>'+(v.desc?'<p class="ds">'+esc(v.desc)+'</p>':'')+'</div><div class="bands" style="--n:'+n+';--rsv:470px">'+bands(v,pal)+'</div><div class="pd end2"><a class="inv" href="'+esc(location.origin+location.pathname)+'">¿Tienes un negocio? Crea tu página'+CHEV+'</a><p class="fine">Hecho con UNO · <button class="lk2" id="own">¿Eres el dueño? Editar</button></p></div>';
+  app.className='pub pubc';document.body.className='pc';
+  app.innerHTML='<div class="card">'+hero(pal,'pg','<div class="tp"><b>UNO</b><button class="ic" id="sh" aria-label="Compartir">'+ICO+'</button></div>')+'<div class="who">'+logoBox(d.logo,d.name,pal,'var(--lg)')+'<h2>'+esc(d.name)+'</h2><span class="pill" style="background:'+tintOf(pal[0])+';color:'+inkOf(pal[0])+'">'+esc(d.cat)+'</span>'+(v.desc?'<p class="ds">'+esc(v.desc)+'</p>':'')+'</div><div class="bands" style="--n:'+n+';--rsv:494px">'+bands(v,pal)+'</div><div class="pd end2"><a class="inv" href="'+esc(location.origin+location.pathname)+'">¿Tienes un negocio? Crea tu página'+CHEV+'</a><p class="fine">Hecho con UNO · <button class="lk2" id="own">¿Eres el dueño? Editar</button></p></div></div>';
   document.getElementById('own').onclick=function(){showCode(id,d)};document.getElementById('sh').onclick=function(){shareLink(pageLink(id),d.name)};
  }catch(e){app.innerHTML='<div class="brand">UNO</div><div style="margin:auto;text-align:center"><h2>No se pudo abrir</h2><p style="margin-top:8px">Revisa tu conexión e inténtalo otra vez.</p></div>'}
 }
