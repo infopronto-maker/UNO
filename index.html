@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>UNO · Tu negocio en un solo lugar</title>
+<meta name="description" content="Crea la página digital de tu negocio en un minuto, con enlace único y QR.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UNO">
+<meta property="og:title" content="UNO · Tu negocio en un solo lugar">
+<meta property="og:description" content="Crea la página digital de tu negocio en un minuto, con enlace único y QR.">
+<meta name="twitter:card" content="summary">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -161,6 +167,28 @@ body.pc{background:#eef0f4}
 .lr{display:grid;grid-template-columns:2fr 3fr;gap:8px}
 .lr input{margin-top:0}
 .sb{max-height:88vh;max-height:88dvh;overflow-y:auto}
+.fch{display:flex;flex-direction:column;flex:1;--lg:clamp(88px,13vh,116px);--lg:clamp(88px,13dvh,116px)}
+.hero.fh{height:clamp(170px,27vh,250px);height:clamp(170px,27dvh,250px)}
+.utab{position:absolute;left:0;top:0;z-index:2;padding:14px 28px 20px 20px;background:var(--c1);color:#fff;font-weight:800;font-size:22px;letter-spacing:-.03em;line-height:1;border-radius:0 0 48px 0;box-shadow:0 8px 16px -8px rgba(0,0,0,.4)}
+.utab::after{content:"";position:absolute;left:0;bottom:-6px;width:62%;height:6px;background:var(--c2);border-radius:0 0 18px 0}
+.hero .ic.wh{position:absolute;right:16px;top:16px;width:44px;height:44px;background:#fff;color:#1d1d1f;box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+.fl{position:relative;display:flex;flex-direction:column;flex:1;padding:0 22px 12px;margin-top:calc(var(--lg)/-2)}
+.fl .lg{align-self:flex-start}
+.fl h2{font-size:clamp(30px,9.4vw,42px);line-height:1.02;letter-spacing:-.045em;margin:10px 0 0}
+.cr{display:flex;align-items:center;gap:10px;margin-top:8px}
+.cr .pill{margin-top:0}
+.chk{border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.chk:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+.sl{margin-top:8px;font-size:17px;color:var(--ink);letter-spacing:-.01em}
+.dl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15.5px;font-weight:500;color:var(--ink)}
+.gt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:clamp(70px,10.5vh,94px);min-height:clamp(70px,10.5dvh,94px);padding:8px 4px;border-radius:22px;background:linear-gradient(180deg,#fff,#eceff4);color:#1d1d1f;text-decoration:none;font-size:14.5px;font-weight:500;letter-spacing:-.01em;text-align:center;border:1px solid rgba(0,0,0,.05);box-shadow:0 12px 18px -12px rgba(0,0,0,.45),inset 0 2px 0 #fff,inset 0 -4px 8px rgba(0,0,0,.07);transition:transform .12s}
+.tg:active{transform:translateY(1px) scale(.99)}
+.tg img,.tg svg{width:32px;height:32px;display:block}
+.tg span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wab{display:flex;align-items:center;justify-content:center;gap:10px;height:clamp(50px,7.4vh,60px);height:clamp(50px,7.4dvh,60px);margin-top:14px;border-radius:30px;background:linear-gradient(100deg,#05a638,#2fe86c);color:#fff;text-decoration:none;font-weight:600;font-size:20px;letter-spacing:-.02em;box-shadow:0 14px 22px -12px rgba(10,190,70,.75),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 8px rgba(0,0,0,.14)}
+.wab img,.wab svg{width:28px;height:28px;display:block}
+.uf{margin:auto auto 0;padding:14px 20px 4px;border:0;background:none;font-family:inherit;font-weight:800;font-size:26px;letter-spacing:-.04em;color:var(--c1);cursor:pointer}
 </style>
 </head>
 <body>
@@ -174,7 +202,7 @@ var CH=[{k:'wa',n:'WhatsApp',ph:'Número con indicativo, ej. 573001234567',c:'#2
 {k:'map',n:'Cómo llegar',ph:'Dirección de tu negocio',c:'#34a853',l:'Cómo llegar'},
 {k:'ot',n:'Otros enlaces',ph:'Enlace, ej. minegocio.com',c:'#af52de',l:'Enlace'}];
 var CATS=['Restaurante','Tienda','Belleza y peluquería','Salud','Servicios','Panadería y café','Ropa y accesorios','Taller','Otro'];
-function blank(){return {step:0,name:'',desc:'',cat:'',logo:'',val:{},act:'wa',cc:'CO',id:'',err:'',editId:'',code:'',pal:null,links:[]}}
+function blank(){return {step:0,name:'',desc:'',ciudad:'',cat:'',logo:'',val:{},act:'wa',cc:'CO',id:'',err:'',editId:'',code:'',pal:null,links:[]}}
 var S=blank();
 var app=document.getElementById('app');
 var CCS=[{k:'CO',f:'🇨🇴',n:'Colombia',c:'57',w:'57',len:10,g:[3,3,4],ex:'300 123 4567'},
@@ -200,7 +228,7 @@ var CCS=[{k:'CO',f:'🇨🇴',n:'Colombia',c:'57',w:'57',len:10,g:[3,3,4],ex:'30
 function CC(){return CCS.filter(function(x){return x.k==S.cc})[0]||CCS[0]}
 function fmt(d,g){var o=[],i=0;g.forEach(function(n){if(d.length>i)o.push(d.slice(i,i+n));i+=n});return o.join(' ')}
 function ok(k){if(k=='ot')return (S.links||[]).some(function(l){return (l.u||'').trim()});var v=String(S.val[k]||'').trim();if(k=='wa')return v.replace(/\D/g,'').length==CC().len;return !!v}
-function fullVal(){var val={},cn=0;CH.forEach(function(c){if(c.k!='ot'&&ok(c.k)&&cn<6){cn++;var v=S.val[c.k].trim();val[c.k]=c.k=='wa'?CC().w+v.replace(/\D/g,''):v}});var ls=(S.links||[]).filter(function(l){return (l.u||'').trim()}).slice(0,Math.max(0,Math.min(4,6-cn))).map(function(l){return {n:(l.n||'').trim().slice(0,30),u:l.u.trim().slice(0,200)}});if(ls.length)val.ls=ls;if((S.desc||'').trim())val.desc=S.desc.trim().slice(0,30);if(okPal(S.pal))val.pal=S.pal;return val}
+function fullVal(){var val={},cn=0;CH.forEach(function(c){if(c.k!='ot'&&ok(c.k)&&cn<6){cn++;var v=S.val[c.k].trim();val[c.k]=c.k=='wa'?CC().w+v.replace(/\D/g,''):v}});var ls=(S.links||[]).filter(function(l){return (l.u||'').trim()}).slice(0,Math.max(0,Math.min(4,6-cn))).map(function(l){return {n:(l.n||'').trim().slice(0,30),u:l.u.trim().slice(0,200)}});if(ls.length)val.ls=ls;if((S.desc||'').trim())val.desc=S.desc.trim().slice(0,30);if((S.ciudad||'').trim())val.ciudad=S.ciudad.trim().slice(0,40);if(okPal(S.pal))val.pal=S.pal;return val}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function slug(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'negocio'}
 function T(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error('tiempo'))},ms||10000)})])}
@@ -285,6 +313,29 @@ var BADGE='<i class="bg"><svg viewBox="0 0 24 24" width="12" height="12" fill="n
 var CHEVD=CHEV.replace('<svg ','<svg style="transform:rotate(90deg)" ');
 var CAM='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function bd(k,pal,o){o=o||{};var b=BR[k],tag=o.tag||'div';return '<'+tag+' class="bd'+(o.cls?' '+o.cls:'')+'"'+(o.attr||'')+' style="'+bandStyle(k,pal,0)+'"><b class="tl" style="background:'+WT+'">'+ico(k,vv(pal[0]))+(o.badge?BADGE:'')+'</b><span>'+esc(o.label||(k=='ot'?'Otro enlace':b.n))+'</span>'+(o.down?CHEVD:CHEV)+'</'+tag+'>'}
+var PHONE='<svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#22b14c"/></svg>';
+var PIN='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12.5 6.5 12.5s6.5-7.6 6.5-12.5A6.5 6.5 0 0 0 12 2.5z" fill="#EA4335"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg>';
+var CHK='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1fb85a"/><path d="M6.8 12.6l3.6 3.6 6.9-7.2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var WAF='<svg viewBox="0 0 24 24"><path d="M12 3a8.5 8.5 0 0 0-7.3 12.9L3.5 21l5.3-1.2A8.5 8.5 0 1 0 12 3z" fill="#fff"/><path d="M9 8.2c-.3.4-.4 1.2.2 2.3.7 1.3 2 2.6 3.4 3.2 1 .4 1.7.3 2.1-.2l.3-.6c.1-.3 0-.5-.2-.6l-1.3-.6c-.2-.1-.4 0-.5.1l-.4.5c-1-.4-1.8-1.2-2.2-2.2l.5-.4c.1-.1.2-.3.1-.5l-.6-1.3c-.1-.2-.4-.3-.6-.2z" fill="#1DA851"/></svg>';
+var WAW='<img alt="" src="https://cdn.simpleicons.org/whatsapp/ffffff" onerror="this.outerHTML=WAF">';
+function bsheet(html,wire){var ov=document.createElement('div');ov.className='ov bs';ov.innerHTML='<div class="sb">'+html+'</div>';ov.onclick=function(e){if(e.target===ov)ov.remove()};document.body.appendChild(ov);if(wire)wire(ov);return ov}
+function ficha(d,pal){
+ var v=d.val||{},its=items(v),c1=vv(pal[0]),c2=vv(pal[1]),tl=[];
+ var hasWa=fl(v,'wa');
+ if(hasWa)tl.push('<a class="tg" href="tel:+'+esc(String(v.wa).replace(/\D/g,''))+'">'+PHONE+'<span>Llamar</span></a>');
+ its.forEach(function(t){if(t.k=='wa')return;var lab,hr,pc=vv(pal[t.i%2?1:0]);if(t.k=='ot'){lab=lname(t.l);hr=href('ot',t.l.u)}else{lab=BR[t.k].n;hr=href(t.k,v[t.k])}tl.push('<a class="tg" target="_blank" rel="noopener" href="'+esc(hr)+'">'+ico(t.k,pc)+'<span>'+esc(lab)+'</span></a>')});
+ var wa=hasWa?'<a class="wab" target="_blank" rel="noopener" href="'+esc(href('wa',v.wa))+'">'+WAW+'<span>WhatsApp</span></a>':'';
+ var city=String(v.ciudad||'').trim();
+ return '<div class="fch" style="--c1:'+c1+';--c2:'+c2+'">'
+  +hero(pal,'fh','<div class="utab">UNO</div><button class="ic wh" id="sh" aria-label="Compartir">'+ICO+'</button>')
+  +'<div class="fl">'+logoBox(d.logo,d.name,pal,'var(--lg)')
+  +'<h2>'+esc(d.name)+'</h2>'
+  +'<div class="cr"><span class="pill" style="background:'+tintOf(pal[0])+';color:'+inkOf(pal[0])+'">'+esc(d.cat)+'</span><button class="chk" id="ck" aria-label="Página publicada por su dueño">'+CHK+'</button></div>'
+  +(v.desc?'<p class="sl">'+esc(v.desc)+'</p>':'')
+  +(city?'<div class="dl">'+PIN+'<span>'+esc(city)+'</span></div>':'')
+  +(tl.length?'<div class="gt">'+tl.join('')+'</div>':'')
+  +wa
+  +'<button class="uf" id="uf" aria-label="Acerca de UNO">UNO</button></div></div>'}
 function idHero(){return hero(okPal(S.pal)?S.pal:DEF,'idh','<div class="tp"><b>UNO</b><span class="stp">Paso 1 de 3</span></div><div class="nt">'+(S.logo?'Colores tomados de tu logo':'Sube tu logo y tomamos sus colores')+'</div>')}
 function repaintId(){var h=document.getElementById('hz');if(h)h.innerHTML=idHero();var l=document.getElementById('lgi');if(l)l.innerHTML=logoBox(S.logo,'+',okPal(S.pal)?S.pal:DEF,'var(--lg)')}
 function render(){
@@ -293,10 +344,10 @@ function render(){
   scr(hero(DEF,'ld','<div class="tp"><b>UNO</b></div>')+'<div class="pd"><h1 class="big">Tu negocio<br>en un<br>solo lugar.</h1><p class="sub">Crea la página digital de tu negocio en un minuto, sin saber de tecnología.</p></div><div class="bands" style="--n:5;--rsv:462px">'+['wa','ig','fb','yt','map'].map(function(k){return bd(k,DEF)}).join('')+'</div><div class="pd end2"><button class="cta" id="go">Crear mi página</button></div>');
   document.getElementById('go').onclick=function(){go(1)};
  }else if(S.step==1){
-  scr('<div id="hz">'+idHero()+'</div><div class="lw"><label class="lgp" for="file"><span id="lgi">'+logoBox(S.logo,'+',okPal(S.pal)?S.pal:DEF,'var(--lg)')+'</span><i class="cam">'+CAM+'</i></label><input type="file" id="file" accept="image/*" class="hide"><p class="cap">Toca para subir tu logo y centrarlo</p></div><div class="pd form"><div><label class="f" for="nm">Nombre del negocio</label><input type="text" id="nm" value="'+esc(S.name)+'" placeholder="Ej. Panadería La Esquina" autocomplete="off"></div><div><label class="f" for="ct">Categoría comercial</label><select id="ct"><option value="">Elige una categoría</option>'+CATS.map(function(c){return '<option'+(S.cat==c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div><div><label class="f" for="ds">Descripción (opcional)<span class="cnt" id="cn">0/30</span></label><input type="text" id="ds" maxlength="30" placeholder="Ej. Duerme bien, vive mejor." autocomplete="off" value="'+esc((S.desc||'').slice(0,30))+'"></div></div><div class="pd end2"><button class="cta" id="nx">Continuar</button><button class="btn alt sm" id="bk">Atrás</button></div>');
-  var nm=document.getElementById('nm'),ct=document.getElementById('ct'),ds=document.getElementById('ds'),nx=document.getElementById('nx');
-  function chk(){S.name=nm.value.trim();S.cat=ct.value;S.desc=ds.value;document.getElementById('cn').textContent=ds.value.length+'/30';nx.disabled=!(S.name&&S.cat)}
-  nm.oninput=chk;ct.onchange=chk;ds.oninput=chk;chk();
+  scr('<div id="hz">'+idHero()+'</div><div class="lw"><label class="lgp" for="file"><span id="lgi">'+logoBox(S.logo,'+',okPal(S.pal)?S.pal:DEF,'var(--lg)')+'</span><i class="cam">'+CAM+'</i></label><input type="file" id="file" accept="image/*" class="hide"><p class="cap">Toca para subir tu logo y centrarlo</p></div><div class="pd form"><div><label class="f" for="nm">Nombre del negocio</label><input type="text" id="nm" value="'+esc(S.name)+'" placeholder="Ej. Panadería La Esquina" autocomplete="off"></div><div><label class="f" for="ct">Categoría comercial</label><select id="ct"><option value="">Elige una categoría</option>'+CATS.map(function(c){return '<option'+(S.cat==c?' selected':'')+'>'+c+'</option>'}).join('')+'</select></div><div><label class="f" for="ci">Ciudad</label><input type="text" id="ci" maxlength="40" placeholder="Ej. Cali" autocomplete="off" value="'+esc(S.ciudad||'')+'"></div><div><label class="f" for="ds">Descripción (opcional)<span class="cnt" id="cn">0/30</span></label><input type="text" id="ds" maxlength="30" placeholder="Ej. Duerme bien, vive mejor." autocomplete="off" value="'+esc((S.desc||'').slice(0,30))+'"></div></div><div class="pd end2"><button class="cta" id="nx">Continuar</button><button class="btn alt sm" id="bk">Atrás</button></div>');
+  var nm=document.getElementById('nm'),ct=document.getElementById('ct'),ci=document.getElementById('ci'),ds=document.getElementById('ds'),nx=document.getElementById('nx');
+  function chk(){S.name=nm.value.trim();S.cat=ct.value;S.ciudad=ci.value;S.desc=ds.value;document.getElementById('cn').textContent=ds.value.length+'/30';nx.disabled=!(S.name&&S.cat)}
+  nm.oninput=chk;ct.onchange=chk;ci.oninput=chk;ds.oninput=chk;chk();
   document.getElementById('file').onchange=function(e){var f=e.target.files[0];if(f)cropper(f);e.target.value=''};
   nx.onclick=function(){go(2)};document.getElementById('bk').onclick=function(){if(S.editId){S=blank();render()}else go(0)};
  }else if(S.step==2){
@@ -351,7 +402,7 @@ function pinSheet(done){
  ov.querySelector('#ps').onclick=function(){ov.remove();done('')};
 }
 var ICO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
-function pageLink(id){return location.origin+location.pathname+'#'+id}
+function pageLink(id){return 'https://uno.info-pronto.workers.dev/'+encodeURIComponent(id)}
 function shareLink(link,name,btn){var data={title:name,text:'Conoce '+name,url:link};if(navigator.share){navigator.share(data).catch(function(){});return}try{navigator.clipboard.writeText(link);if(btn)btn.textContent='Enlace copiado'}catch(e){if(btn)btn.textContent='Mantén presionado el enlace'}}
 function qrPng(link,name,cb){
  var q=qrcode(0,'M');q.addData(link);q.make();var n=q.getModuleCount(),cell=Math.floor(840/n),sz=cell*n,W=1000,H=1160,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';var ox=(W-sz)/2,oy=60;
@@ -373,7 +424,7 @@ async function save(pin){
  throw new Error('nombre')}
 function live(){
  var link=pageLink(S.id),val=fullVal(),pal=okPal(S.pal)?S.pal:DEF;
- scr(head()+'<span class="live">'+(S.editId?'Cambios guardados':'Página publicada')+'</span><div class="mini">'+hero(pal,84)+'<div class="who sm">'+logoBox(S.logo,S.name,pal,60)+'<h3>'+esc(S.name)+'</h3><span class="pill" style="background:'+tintOf(pal[0])+';color:'+inkOf(pal[0])+'">'+esc(S.cat)+'</span><div class="ti">'+tiles(val,pal)+'</div></div></div><div class="share"><div id="qr"></div><div class="col"><div class="lnk">'+esc(link)+'</div><button class="btn sm" id="sh">Compartir</button><button class="btn alt sm" id="dl">Descargar QR</button></div></div><div class="end">'+(S.code&&!S.editId?(S.hasPin?'<div class="code"><div><span>Tu clave para editar</span><b>'+esc(S.code)+'</b></div></div><p class="msg">Para editar: abre tu página y toca "¿Eres el dueño? Editar".</p>':'<p class="msg">Podrás editar tu página desde este teléfono.</p>'):'')+'<button class="btn alt sm" id="ed">'+(S.editId?'Ver mi página':'Crear otra página')+'</button></div>',1);
+ scr(head()+'<span class="live">'+(S.editId?'Cambios guardados':'Página publicada')+'</span><div class="mini">'+hero(pal,84)+'<div class="who sm">'+logoBox(S.logo,S.name,pal,60)+'<h3>'+esc(S.name)+'</h3><span class="pill" style="background:'+tintOf(pal[0])+';color:'+inkOf(pal[0])+'">'+esc(S.cat)+'</span><div class="ti">'+tiles(val,pal)+'</div></div></div><div class="share"><div id="qr"></div><div class="col"><div class="lnk">'+esc(link)+'</div><button class="btn sm" id="sh">Compartir</button><button class="btn alt sm" id="dl">Descargar QR</button></div></div><div class="end">'+(S.code&&!S.editId?(S.hasPin?'<div class="code"><div><span>Tu clave para editar</span><b>'+esc(S.code)+'</b></div></div><p class="msg">Para editar: abre tu página y toca el UNO de abajo, luego "¿Eres el dueño? Editar".</p>':'<p class="msg">Podrás editar tu página desde este teléfono.</p>'):'')+'<button class="btn alt sm" id="ed">'+(S.editId?'Ver mi página':'Crear otra página')+'</button></div>',1);
  try{var q=qrcode(0,'M');q.addData(link);q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){document.getElementById('qr').classList.add('hide')}
  var qb=null;try{qrPng(link,S.name,function(b){qb=b})}catch(e){}
  document.getElementById('sh').onclick=function(){shareLink(link,S.name,this)};
@@ -398,21 +449,25 @@ function askCode(id,d){
   catch(e){vc.disabled=false;er.textContent='No se pudo verificar. Revisa tu conexión.'}}}
 function loadEdit(id,d,code){
  var v=d.val||{};
- S=blank();S.step=1;S.name=d.name;S.cat=d.cat;S.logo=d.logo||'';S.desc=v.desc||'';S.id=id;S.editId=id;S.code=code;S.pal=okPal(v.pal)?v.pal:null;
+ S=blank();S.step=1;S.name=d.name;S.cat=d.cat;S.logo=d.logo||'';S.desc=v.desc||'';S.ciudad=v.ciudad||'';S.id=id;S.editId=id;S.code=code;S.pal=okPal(v.pal)?v.pal:null;
  CH.forEach(function(c){if(c.k!='wa'&&c.k!='ot'&&v[c.k])S.val[c.k]=v[c.k]});S.links=linksOf(v).map(function(l){return {n:l.n||'',u:l.u}});
  if(v.wa){var dg=String(v.wa).replace(/\D/g,''),m=CCS.slice().sort(function(a,b){return b.w.length-a.w.length}).filter(function(k){return dg.indexOf(k.w)==0&&dg.length-k.w.length==k.len})[0];if(m){S.cc=m.k;S.val.wa=fmt(dg.slice(m.w.length),m.g)}}
  try{localStorage.setItem('uno_'+id,code)}catch(e){}
  render()}
 async function customer(id){
  scr('<div class="brand">UNO</div><p style="margin:auto;text-align:center">Cargando…</p>',1);
- try{var r=await T(sb('negocios?id=eq.'+encodeURIComponent(id)+'&select=name,cat,logo,val'));if(!r.ok)throw 0;var a=await r.json();
+ try{var r=await T(sb('negocios?id=eq.'+encodeURIComponent(id)+'&select=name,cat,logo,val,created_at'));if(!r.ok)throw 0;var a=await r.json();
   if(!a.length){scr('<div class="brand">UNO</div><div style="margin:auto;text-align:center"><h2>No encontramos esta página</h2><p style="margin-top:8px">Revisa que el enlace esté completo.</p></div>',1);return}
   var d=a[0],v=d.val||{},pal=okPal(v.pal)?v.pal:null;
   if(!pal&&d.logo)pal=await new Promise(function(res){palette(d.logo,res)});
   pal=pal||DEF;
-  var n=Math.max(1,items(v).length);
-  scr(hero(pal,'pg','<div class="tp"><b>UNO</b><button class="ic" id="sh" aria-label="Compartir">'+ICO+'</button></div>')+'<div class="who">'+logoBox(d.logo,d.name,pal,'var(--lg)')+'<h2>'+esc(d.name)+'</h2><span class="pill" style="background:'+tintOf(pal[0])+';color:'+inkOf(pal[0])+'">'+esc(d.cat)+'</span>'+(v.desc?'<p class="ds">'+esc(v.desc)+'</p>':'')+'</div><div class="bands" style="--n:'+n+';--rsv:504px">'+bands(v,pal)+'</div><div class="pd end2"><a class="inv" href="'+esc(location.origin+location.pathname)+'">¿Tienes un negocio? Crea tu página'+CHEV+'</a><p class="fine">Hecho con UNO · <button class="lk2" id="own">¿Eres el dueño? Editar</button></p></div>');
-  document.getElementById('own').onclick=function(){showCode(id,d)};document.getElementById('sh').onclick=function(){shareLink(pageLink(id),d.name)};
+  scr(ficha(d,pal));
+  document.getElementById('sh').onclick=function(){shareLink(pageLink(id),d.name)};
+  document.getElementById('ck').onclick=function(){
+   var dt='';if(d.created_at){try{dt=new Date(d.created_at).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})}catch(e){}}
+   bsheet('<div class="sbt">'+CHK+'<span>Publicada por su dueño</span></div><p>Este negocio creó su propia página en UNO'+(dt&&dt!='Invalid Date'?' el '+esc(dt):'')+'. Los datos los puso su dueño.</p><button class="cta" id="okc">Entendido</button>',function(o){o.querySelector('#okc').onclick=function(){o.remove()}})};
+  document.getElementById('uf').onclick=function(){
+   bsheet('<div class="sbt"><span style="color:'+vv(pal[0])+'">UNO</span></div><p>Tu negocio en un solo lugar. Crea la página de tu negocio en un minuto.</p><a class="cta" style="text-decoration:none" href="'+esc(location.origin+location.pathname)+'">Crear mi página</a><button class="btn alt" id="own">¿Eres el dueño? Editar</button>',function(o){o.querySelector('#own').onclick=function(){o.remove();showCode(id,d)}})};
  }catch(e){scr('<div class="brand">UNO</div><div style="margin:auto;text-align:center"><h2>No se pudo abrir</h2><p style="margin-top:8px">Revisa tu conexión e inténtalo otra vez.</p></div>',1)}
 }
 window.addEventListener('hashchange',function(){app.className='';render()});
