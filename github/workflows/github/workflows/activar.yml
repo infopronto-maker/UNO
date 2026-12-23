@@ -1,0 +1,27 @@
+name: Activar Fase 1
+on:
+  push:
+    paths: ['.github/workflows/activar.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  activar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conectar fase1.js
+        run: |
+          test -f fase1.js
+          if ! grep -q 'src="fase1.js"' index.html; then
+            sed -i 's|^render();\r\{0,1\}$|</script>\n<script src="fase1.js"></script>\n<script>\nrender();|' index.html
+            grep -q 'src="fase1.js"' index.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Activar Fase 1"
+            git push
+          fi
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds
