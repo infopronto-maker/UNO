@@ -1,0 +1,102 @@
+name: Fabrica Cali
+on:
+  workflow_dispatch:
+
+jobs:
+  cargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install overturemaps
+      - name: Descargar negocios de Cali
+        run: overturemaps download --bbox=-76.59,3.32,-76.46,3.50 -f geojsonseq --type=place -o cali.jsonl
+      - name: Guardar peluquerias como borrador
+        env:
+          SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}
+        run: |
+          cat > fabrica.py <<'EOF'
+          import json, os, re, unicodedata, urllib.request, urllib.error, collections
+
+          SB = 'https://htnwqazenpsveduqdiej.supabase.co/rest/v1/'
+          KEY = os.environ.get('SUPABASE_SECRET', '').strip()
+          if not KEY.startswith('sb_secret_'):
+              raise SystemExit('Falta el secreto SUPABASE_SECRET o no empieza por sb_secret_')
+
+          def post(path, rows, prefer):
+              req = urllib.request.Request(SB + path, data=json.dumps(rows).encode(), method='POST',
+                  headers={'apikey': KEY, 'Content-Type': 'application/json', 'Prefer': prefer, 'User-Agent': 'uno-fabrica'})
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      body = r.read()
+                      return json.loads(body) if body else []
+              except urllib.error.HTTPError as e:
+                  raise SystemExit('Error de Supabase %s: %s' % (e.code, e.read().decode()[:500]))
+
+          def limpio(s):
+              s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+
+          def categoria(t):
+              if re.search(r'suppl|school|equipment|wholesal', t): return None
+              if 'barber' in t: return 'Barbería'
+              if 'nail' in t: return 'Uñas'
+              if re.search(r'hair_salon|hair_stylist|hairdresser', t): return 'Peluquería'
+              if 'beauty_salon' in t: return 'Salón de belleza'
+              return None
+
+          def redes(p):
+              out = {}
+              for u in (p.get('socials') or []):
+                  for clave, patron in (('fb', 'facebook.com'), ('ig', 'instagram.com'), ('tt', 'tiktok.com'), ('yt', 'youtube.com'), ('wa', 'wa.me')):
+                      if patron in u:
+                          out.setdefault(clave, u)
+              return out
+
+          filas, datos = {}, {}
+          total = 0
+          with open('cali.jsonl', encoding='utf-8') as f:
+              for linea in f:
+                  linea = linea.strip().lstrip('\x1e')
+                  if not linea: continue
+                  x = json.loads(linea)
+                  total += 1
+                  p = x.get('properties') or {}
+                  tax = p.get('taxonomy') or {}
+                  cat = categoria('%s %s' % (tax.get('primary') or '', p.get('basic_category') or ''))
+                  nombre = ((p.get('names') or {}).get('primary') or '').strip()
+                  if not cat or not nombre: continue
+                  if 'closed' in (p.get('operating_status') or ''): continue
+                  dirs = p.get('addresses') or [{}]
+                  if dirs[0].get('country') not in (None, 'CO'): continue
+                  fid = x.get('id') or p.get('id')
+                  lng, lat = x['geometry']['coordinates'][:2]
+                  slug = (limpio(nombre)[:50].strip('-') or 'salon') + '-' + limpio(fid)[-6:]
+                  filas[slug] = {'slug': slug, 'pais': 'co', 'ciudad': 'cali', 'nombre': nombre, 'categoria': cat,
+                      'direccion': dirs[0].get('freeform'), 'lat': lat, 'lng': lng,
+                      'telefonos': p.get('phones') or [], 'web': (p.get('websites') or [None])[0],
+                      'redes': redes(p), 'estado': 'borrador', 'confianza': p.get('confidence'), 'prueba': False}
+                  lic = ', '.join(sorted({s.get('license') for s in (p.get('sources') or []) if s.get('license')}))
+                  datos[slug] = {'fuente': 'overture', 'fuente_id': fid, 'licencia': lic or None, 'datos': p}
+
+          lista = list(filas.values())
+          nuevos = 0
+          for i in range(0, len(lista), 200):
+              creados = post('lugares?on_conflict=pais,ciudad,slug&select=id,slug', lista[i:i+200],
+                             'resolution=ignore-duplicates,return=representation')
+              if creados:
+                  post('fuentes', [dict(datos[c['slug']], lugar_id=c['id']) for c in creados], 'return=minimal')
+              nuevos += len(creados)
+
+          print('RESUMEN')
+          print('Negocios revisados:', total)
+          print('Salones encontrados:', len(lista))
+          print('Nuevos guardados:', nuevos)
+          print('Con telefono:', sum(1 for r in lista if r['telefonos']))
+          print('Con confianza alta (0.9+):', sum(1 for r in lista if (r['confianza'] or 0) >= 0.9))
+          for c, n in collections.Counter(r['categoria'] for r in lista).most_common():
+              print(c, n)
+          EOF
+          python fabrica.py
