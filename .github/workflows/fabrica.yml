@@ -1,11 +1,13 @@
 name: Fabrica Cali
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 9 2 * *'
 
 jobs:
   cargar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/setup-python@v5
         with:
@@ -13,7 +15,7 @@ jobs:
       - run: pip install overturemaps
       - name: Descargar negocios de Cali
         run: overturemaps download --bbox=-76.59,3.32,-76.46,3.50 -f geojsonseq --type=place -o cali.jsonl
-      - name: Guardar peluquerias como borrador
+      - name: Cargar y publicar
         env:
           SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}
         run: |
@@ -23,15 +25,17 @@ jobs:
           SB = 'https://htnwqazenpsveduqdiej.supabase.co/rest/v1/'
           KEY = os.environ.get('SUPABASE_SECRET', '').strip()
           if not KEY.startswith('sb_secret_'):
-              raise SystemExit('Falta el secreto SUPABASE_SECRET o no empieza por sb_secret_')
+              raise SystemExit('Falta el secreto SUPABASE_SECRET')
 
-          def post(path, rows, prefer):
-              req = urllib.request.Request(SB + path, data=json.dumps(rows).encode(), method='POST',
-                  headers={'apikey': KEY, 'Content-Type': 'application/json', 'Prefer': prefer, 'User-Agent': 'uno-fabrica'})
+          def api(path, method='GET', body=None, prefer=None):
+              h = {'apikey': KEY, 'Content-Type': 'application/json', 'User-Agent': 'uno-fabrica'}
+              if prefer: h['Prefer'] = prefer
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(SB + path, data=data, method=method, headers=h)
               try:
                   with urllib.request.urlopen(req) as r:
-                      body = r.read()
-                      return json.loads(body) if body else []
+                      t = r.read()
+                      return json.loads(t) if t else []
               except urllib.error.HTTPError as e:
                   raise SystemExit('Error de Supabase %s: %s' % (e.code, e.read().decode()[:500]))
 
@@ -39,64 +43,107 @@ jobs:
               s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
               return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
 
-          def categoria(t):
-              if re.search(r'suppl|school|equipment|wholesal', t): return None
-              if 'barber' in t: return 'Barbería'
-              if 'nail' in t: return 'Uñas'
-              if re.search(r'hair_salon|hair_stylist|hairdresser', t): return 'Peluquería'
-              if 'beauty_salon' in t: return 'Salón de belleza'
+          def celular(tels):
+              for t in (tels or []):
+                  d = re.sub(r'\D', '', str(t))
+                  if re.fullmatch(r'(57)?3\d{9}', d): return d[-10:]
+              return None
+
+          GRUPOS = (('food', 'Restaurantes y comida'), ('health', 'Salud'), ('lifestyle', 'Belleza y cuidado'),
+              ('shopping', 'Tiendas'), ('travel', 'Transporte y viajes'), ('lodging', 'Hospedaje'),
+              ('sport', 'Deporte y recreación'), ('arts', 'Arte y entretenimiento'), ('education', 'Educación'),
+              ('services', 'Servicios'))
+
+          def categoria(p):
+              tax = p.get('taxonomy') or {}
+              t = '%s %s' % (tax.get('primary') or '', p.get('basic_category') or '')
+              if not re.search(r'suppl|school|equipment|wholesal', t):
+                  if 'barber' in t: return 'Barbería'
+                  if 'nail' in t: return 'Uñas'
+                  if re.search(r'hair_salon|hair_stylist|hairdresser', t): return 'Peluquería'
+                  if 'beauty_salon' in t: return 'Salón de belleza'
+              arriba = (tax.get('hierarchy') or [''])[0].lower()
+              if not arriba or re.search(r'government|community|cultural|geographic', arriba): return None
+              for clave, nombre in GRUPOS:
+                  if clave in arriba: return nombre
               return None
 
           def redes(p):
               out = {}
               for u in (p.get('socials') or []):
                   for clave, patron in (('fb', 'facebook.com'), ('ig', 'instagram.com'), ('tt', 'tiktok.com'), ('yt', 'youtube.com'), ('wa', 'wa.me')):
-                      if patron in u:
-                          out.setdefault(clave, u)
+                      if patron in u: out.setdefault(clave, u)
               return out
 
-          filas, datos = {}, {}
-          total = 0
+          hallados = []
           with open('cali.jsonl', encoding='utf-8') as f:
               for linea in f:
                   linea = linea.strip().lstrip('\x1e')
                   if not linea: continue
                   x = json.loads(linea)
-                  total += 1
                   p = x.get('properties') or {}
-                  tax = p.get('taxonomy') or {}
-                  cat = categoria('%s %s' % (tax.get('primary') or '', p.get('basic_category') or ''))
+                  cat = categoria(p)
                   nombre = ((p.get('names') or {}).get('primary') or '').strip()
                   if not cat or not nombre: continue
                   if 'closed' in (p.get('operating_status') or ''): continue
-                  dirs = p.get('addresses') or [{}]
-                  if dirs[0].get('country') not in (None, 'CO'): continue
+                  d = (p.get('addresses') or [{}])[0]
+                  if d.get('country') not in (None, 'CO'): continue
                   fid = x.get('id') or p.get('id')
                   lng, lat = x['geometry']['coordinates'][:2]
-                  slug = (limpio(nombre)[:50].strip('-') or 'salon') + '-' + limpio(fid)[-6:]
-                  filas[slug] = {'slug': slug, 'pais': 'co', 'ciudad': 'cali', 'nombre': nombre, 'categoria': cat,
-                      'direccion': dirs[0].get('freeform'), 'lat': lat, 'lng': lng,
-                      'telefonos': p.get('phones') or [], 'web': (p.get('websites') or [None])[0],
-                      'redes': redes(p), 'estado': 'borrador', 'confianza': p.get('confidence'), 'prueba': False}
-                  lic = ', '.join(sorted({s.get('license') for s in (p.get('sources') or []) if s.get('license')}))
-                  datos[slug] = {'fuente': 'overture', 'fuente_id': fid, 'licencia': lic or None, 'datos': p}
+                  hallados.append((fid, nombre, cat, d, lat, lng, p))
+
+          if len(hallados) < 1000:
+              raise SystemExit('Descarga muy pequena (%d). No se cambia nada.' % len(hallados))
+
+          usos = collections.Counter(celular(h[6].get('phones')) for h in hallados)
+
+          viejos, desde = [], 0
+          while True:
+              a = api('lugares?pais=eq.co&ciudad=eq.cali&select=id,slug,nombre,telefonos,estado,prueba&order=id&limit=1000&offset=%d' % desde)
+              viejos += a
+              if len(a) < 1000: break
+              desde += 1000
+          por_slug = {v['slug']: v for v in viejos}
+          por_clave = {(limpio(v['nombre']), celular(v['telefonos'])): v for v in viejos if celular(v['telefonos'])}
+
+          filas, datos = {}, {}
+          for fid, nombre, cat, d, lat, lng, p in hallados:
+              slug = (limpio(nombre)[:50].strip('-') or 'negocio') + '-' + limpio(fid)[-6:]
+              cel = celular(p.get('phones'))
+              viejo = por_slug.get(slug) or (por_clave.get((limpio(nombre), cel)) if cel else None)
+              if viejo:
+                  if viejo['estado'] not in ('borrador', 'publicado') or viejo['prueba']: continue
+                  slug = viejo['slug']
+              fuera = re.search(r'yumbo|jamund|palmira|candelaria', d.get('locality') or '', re.I)
+              pasa = bool(cel and usos[cel] == 1 and (p.get('confidence') or 0) >= 0.9
+                  and (d.get('freeform') or '').strip() and not fuera)
+              filas[slug] = {'slug': slug, 'pais': 'co', 'ciudad': 'cali', 'nombre': nombre, 'categoria': cat,
+                  'direccion': d.get('freeform'), 'lat': lat, 'lng': lng,
+                  'telefonos': p.get('phones') or [], 'web': (p.get('websites') or [None])[0],
+                  'redes': redes(p), 'estado': 'publicado' if pasa else 'borrador',
+                  'confianza': p.get('confidence'), 'prueba': False}
+              lic = ', '.join(sorted({s.get('license') for s in (p.get('sources') or []) if s.get('license')}))
+              datos[slug] = {'fuente': 'overture', 'fuente_id': fid, 'licencia': lic or None, 'datos': p}
 
           lista = list(filas.values())
-          nuevos = 0
-          for i in range(0, len(lista), 200):
-              creados = post('lugares?on_conflict=pais,ciudad,slug&select=id,slug', lista[i:i+200],
-                             'resolution=ignore-duplicates,return=representation')
-              if creados:
-                  post('fuentes', [dict(datos[c['slug']], lugar_id=c['id']) for c in creados], 'return=minimal')
-              nuevos += len(creados)
+          for i in range(0, len(lista), 500):
+              hechos = api('lugares?on_conflict=pais,ciudad,slug&select=id,slug', 'POST', lista[i:i+500],
+                           'resolution=merge-duplicates,return=representation')
+              nuevas = [dict(datos[c['slug']], lugar_id=c['id']) for c in hechos if c['slug'] not in por_slug]
+              if nuevas: api('fuentes', 'POST', nuevas, 'return=minimal')
 
+          idos = [v['id'] for v in viejos if v['estado'] == 'publicado' and v['slug'] not in filas]
+          for i in range(0, len(idos), 100):
+              api('lugares?id=in.(%s)' % ','.join(idos[i:i+100]), 'PATCH', {'estado': 'borrador'}, 'return=minimal')
+
+          pub = [r for r in lista if r['estado'] == 'publicado']
           print('RESUMEN')
-          print('Negocios revisados:', total)
-          print('Salones encontrados:', len(lista))
-          print('Nuevos guardados:', nuevos)
-          print('Con telefono:', sum(1 for r in lista if r['telefonos']))
-          print('Con confianza alta (0.9+):', sum(1 for r in lista if (r['confianza'] or 0) >= 0.9))
-          for c, n in collections.Counter(r['categoria'] for r in lista).most_common():
+          print('Negocios encontrados:', len(lista))
+          print('PUBLICADOS:', len(pub))
+          print('Ocultos:', len(lista) - len(pub))
+          print('Retirados de la web:', len(idos))
+          print('Solicitudes de retiro:', len(api('eventos?tipo=eq.retiro&select=id&limit=1000')))
+          for c, n in collections.Counter(r['categoria'] for r in pub).most_common():
               print(c, n)
           EOF
           python fabrica.py
