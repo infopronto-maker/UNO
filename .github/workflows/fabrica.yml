@@ -55,24 +55,30 @@ jobs:
                   if re.fullmatch(r'(57)?3\d{9}', d): return d[-10:]
               return None
 
-          GRUPOS = (('food', 'Restaurantes y comida'), ('health', 'Salud'), ('lifestyle', 'Belleza y cuidado'),
-              ('shopping', 'Tiendas'), ('travel', 'Transporte y viajes'), ('lodging', 'Hospedaje'),
-              ('sport', 'Deporte y recreación'), ('arts', 'Arte y entretenimiento'), ('education', 'Educación'),
+          GRUPOS = (('food', 'Comida'), ('health', 'Salud'), ('lifestyle', 'Servicios'),
+              ('shopping', 'Tiendas'), ('travel', 'Transporte'), ('lodging', 'Hospedaje'),
+              ('sport', 'Deporte'), ('arts', 'Entretenimiento'), ('education', 'Educación'),
               ('services', 'Servicios'))
           VECINOS = r'yumbo|jamund|palmira|candelaria|soacha|envigado|itagui|bello|sabaneta|soledad|turbaco'
+
+          REGLAS = api('categorias?select=patron,categoria,subcategoria&order=orden')
+          if len(REGLAS) < 40:
+              raise SystemExit('No estan las reglas de categorias. No se cambia nada.')
+          SIN_REGLA = collections.Counter()
 
           def categoria(p):
               tax = p.get('taxonomy') or {}
               t = '%s %s' % (tax.get('primary') or '', p.get('basic_category') or '')
-              if not re.search(r'suppl|school|equipment|wholesal', t):
-                  if 'barber' in t: return 'Barbería'
-                  if 'nail' in t: return 'Uñas'
-                  if re.search(r'hair_salon|hair_stylist|hairdresser', t): return 'Peluquería'
-                  if 'beauty_salon' in t: return 'Salón de belleza'
               arriba = (tax.get('hierarchy') or [''])[0].lower()
               if not arriba or re.search(r'government|community|cultural|geographic', arriba): return None
+              for r in REGLAS:
+                  if re.search(r['patron'], t):
+                      if r['categoria'] == 'Belleza' and re.search(r'suppl|equipment|wholesal', t): continue
+                      return (r['categoria'], r['subcategoria'])
               for clave, nombre in GRUPOS:
-                  if clave in arriba: return nombre
+                  if clave in arriba:
+                      SIN_REGLA[tax.get('primary') or '?'] += 1
+                      return (nombre, 'Otros')
               return None
 
           def redes(p):
@@ -95,9 +101,8 @@ jobs:
                       if not linea: continue
                       x = json.loads(linea)
                       p = x.get('properties') or {}
-                      cat = categoria(p)
                       nombre = ((p.get('names') or {}).get('primary') or '').strip()
-                      if not cat or not nombre: continue
+                      if not nombre: continue
                       if 'closed' in (p.get('operating_status') or ''): continue
                       d = (p.get('addresses') or [{}])[0]
                       if d.get('country') not in (None, 'CO'): continue
@@ -106,6 +111,8 @@ jobs:
                       vecino = re.search(VECINOS, limpio(d.get('locality') or ''))
                       if vecino and vecino.group(0) not in slug_c: continue
                       if not cel or (p.get('confidence') or 0) < 0.9 or not (d.get('freeform') or '').strip(): continue
+                      cat = categoria(p)
+                      if not cat: continue
                       lng, lat = x['geometry']['coordinates'][:2]
                       hallados.append((x.get('id') or p.get('id'), nombre, cat, d, lat, lng, p, cel))
 
@@ -123,7 +130,8 @@ jobs:
                   if viejo:
                       if viejo['estado'] not in ('borrador', 'publicado') or viejo['prueba']: continue
                       slug = viejo['slug']
-                  filas[slug] = {'slug': slug, 'pais': 'co', 'ciudad': slug_c, 'nombre': nombre, 'categoria': cat,
+                  filas[slug] = {'slug': slug, 'pais': 'co', 'ciudad': slug_c, 'nombre': nombre,
+                      'categoria': cat[0], 'subcategoria': cat[1],
                       'direccion': d.get('freeform'), 'lat': lat, 'lng': lng,
                       'telefonos': p.get('phones') or [], 'web': (p.get('websites') or [None])[0],
                       'redes': redes(p), 'estado': 'publicado', 'confianza': p.get('confidence'), 'prueba': False}
@@ -155,6 +163,7 @@ jobs:
           activas = api('ciudades?pais=eq.co&activa=is.true&select=slug,nombre,oeste,sur,este,norte&order=slug')
           for c in activas:
               ciudad(c)
+          print('Codigos sin regla mas comunes:', SIN_REGLA.most_common(30))
           print('Solicitudes de retiro:', len(todos('eventos?tipo=eq.retiro&select=id&order=id')))
           EOF
           python fabrica.py
