@@ -1,0 +1,50 @@
+name: Poner imagen
+on:
+  workflow_dispatch:
+    inputs:
+      categoria:
+        description: Categoria de la foto
+        required: true
+        type: choice
+        options:
+          - comida
+          - tiendas
+          - salud
+          - transporte
+          - educacion
+          - deporte
+          - hospedaje
+          - belleza
+          - servicios
+          - entretenimiento
+          - mascotas
+permissions:
+  contents: write
+  pages: write
+jobs:
+  poner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Poner la foto
+        env:
+          CAT: ${{ inputs.categoria }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mapfile -t F < <(git -c core.quotepath=false diff --name-only --diff-filter=AM HEAD~1 HEAD -- img)
+          if [ "${#F[@]}" -ne 1 ]; then
+            echo "Suba una sola foto y vuelva a ejecutar"
+            exit 1
+          fi
+          convert "${F[0]}" -auto-orient -resize '1200x1200>' -quality 82 jpg:/tmp/nueva.jpg
+          if [ "${F[0]}" != "img/$CAT.jpg" ]; then git rm -q "${F[0]}"; fi
+          mkdir -p img
+          mv /tmp/nueva.jpg "img/$CAT.jpg"
+          git config user.name "uno-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add "img/$CAT.jpg"
+          git commit -m "Imagen $CAT"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
