@@ -1,0 +1,47 @@
+{
+ "belleza": {
+  "url": "https://cdn.stocksnap.io/img-thumbs/960w/JF6DZWDDO3.jpg",
+  "licencia": "cc0",
+  "origen": "https://stocksnap.io/photo/woman-skin-JF6DZWDDO3"
+ },
+ "belleza-barberias": {
+  "url": "https://live.staticflickr.com/65535/51976134758_c8466856f5_b.jpg",
+  "licencia": "pdm",
+  "origen": "https://www.flickr.com/photos/186360156@N02/51976134758"
+ },
+ "belleza-unas": {
+  "url": "https://live.staticflickr.com/65535/55495415669_38c846f026_b.jpg",
+  "licencia": "cc0",
+  "origen": "https://www.flickr.com/photos/204845147@N07/55495415669"
+ },
+ "belleza-peluquerias": {
+  "url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2JzMTA3OS1pbWFnZS1rd3Z4NTh0eC5qcGc.jpg",
+  "licencia": "cc0",
+  "origen": "https://www.rawpixel.com/image/5919224/hair-salon-free-public-domain-cc0-photo"
+ },
+ "belleza-tatuajes": {
+  "url": "https://live.staticflickr.com/65535/53210652349_744f947879_b.jpg",
+  "licencia": "cc0",
+  "origen": "https://www.flickr.com/photos/148598741@N02/53210652349"
+ },
+ "belleza-salones-de-belleza": {
+  "url": "https://cdn.stocksnap.io/img-thumbs/960w/IJSBS0EFPO.jpg",
+  "licencia": "cc0",
+  "origen": "https://stocksnap.io/photo/makeup-brush-IJSBS0EFPO"
+ },
+ "salud": {
+  "url": "https://cdn.stocksnap.io/img-thumbs/960w/9M1HWW2JFV.jpg",
+  "licencia": "cc0",
+  "origen": "https://stocksnap.io/photo/stethoscope-medical-9M1HWW2JFV"
+ },
+ "salud-odontologia": {
+  "url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvZmlsZXMvd2Vic2l0ZS8yMDI0LTAyL3djcGJ3NDgzc3MtaW1hZ2UuanBn.jpg",
+  "licencia": "cc0",
+  "origen": "https://www.rawpixel.com/image/13999063/anxious-patient-dentists-chair-wood-engraving-after-ctw-1893"
+ },
+ "salud-farmacias": {
+  "url": "https://live.staticflickr.com/65535/53879760741_10e35acdc8_b.jpg",
+  "licencia": "cc0",
+  "origen": "https://www.flickr.com/photos/200781279@N05/53879760741"
+ }
+}
