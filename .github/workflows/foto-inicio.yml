@@ -1,0 +1,34 @@
+name: Foto inicio
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/foto-inicio.yml']
+permissions:
+  contents: write
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - run: |
+          curl -fL --retry 5 --retry-delay 15 --retry-all-errors -A "UNO/1.0 (https://github.com/infopronto-maker/UNO)" -o original.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/Paisaje_Valle_del_Cocora.jpg"
+          cat > foto.py << 'FIN'
+          import os
+          from PIL import Image, ImageOps, ImageDraw, ImageFont
+          os.makedirs('img', exist_ok=True)
+          foto = ImageOps.exif_transpose(Image.open('original.jpg')).convert('RGB')
+          foto = ImageOps.fit(foto, (2400, 1350), Image.LANCZOS)
+          d = ImageDraw.Draw(foto)
+          d.text((2300, 1000), 'Foto: Estebanhphoto · CC BY 4.0 · recortada', font=ImageFont.load_default(size=34),
+                 fill='white', anchor='rs', stroke_width=2, stroke_fill='black')
+          foto.save('img/inicio.jpg', quality=85, optimize=True, progressive=True)
+          FIN
+          python foto.py
+      - run: |
+          git config user.name "uno-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f img/inicio.jpg
+          git commit -m "Foto de inicio" || exit 0
+          git pull --rebase
+          git push
