@@ -1,47 +1,327 @@
 {
  "belleza": {
-  "url": "https://cdn.stocksnap.io/img-thumbs/960w/JF6DZWDDO3.jpg",
-  "licencia": "cc0",
-  "origen": "https://stocksnap.io/photo/woman-skin-JF6DZWDDO3"
+  "origen": "https://pixabay.com/photos/makeup-cosmetics-glass-lipstick-3081015/",
+  "autor": "fotostrobi",
+  "licencia": "Pixabay"
  },
  "belleza-barberias": {
-  "url": "https://live.staticflickr.com/65535/51976134758_c8466856f5_b.jpg",
-  "licencia": "pdm",
-  "origen": "https://www.flickr.com/photos/186360156@N02/51976134758"
+  "origen": "https://pixabay.com/photos/barber-shop-iran-cosmetology-5212059/",
+  "autor": "mostafa_meraji",
+  "licencia": "Pixabay"
  },
  "belleza-unas": {
-  "url": "https://live.staticflickr.com/65535/55495415669_38c846f026_b.jpg",
-  "licencia": "cc0",
-  "origen": "https://www.flickr.com/photos/204845147@N07/55495415669"
+  "origen": "https://pixabay.com/photos/paint-makeup-girl-cosmetics-2985569/",
+  "autor": "whitedaemon",
+  "licencia": "Pixabay"
  },
  "belleza-peluquerias": {
-  "url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2JzMTA3OS1pbWFnZS1rd3Z4NTh0eC5qcGc.jpg",
-  "licencia": "cc0",
-  "origen": "https://www.rawpixel.com/image/5919224/hair-salon-free-public-domain-cc0-photo"
+  "origen": "https://pixabay.com/photos/hairdresser-table-shear-hair-4666064/",
+  "autor": "guvo59",
+  "licencia": "Pixabay"
  },
  "belleza-tatuajes": {
-  "url": "https://live.staticflickr.com/65535/53210652349_744f947879_b.jpg",
-  "licencia": "cc0",
-  "origen": "https://www.flickr.com/photos/148598741@N02/53210652349"
+  "origen": "https://pixabay.com/photos/tattoo-tattoo-artist-arm-3268988/",
+  "autor": "ilovetattoos",
+  "licencia": "Pixabay"
  },
  "belleza-salones-de-belleza": {
-  "url": "https://cdn.stocksnap.io/img-thumbs/960w/IJSBS0EFPO.jpg",
-  "licencia": "cc0",
-  "origen": "https://stocksnap.io/photo/makeup-brush-IJSBS0EFPO"
+  "origen": "https://pixabay.com/photos/makeup-beauty-muah-brushes-tassels-2676392/",
+  "autor": "dapictures_team",
+  "licencia": "Pixabay"
  },
  "salud": {
-  "url": "https://cdn.stocksnap.io/img-thumbs/960w/9M1HWW2JFV.jpg",
-  "licencia": "cc0",
-  "origen": "https://stocksnap.io/photo/stethoscope-medical-9M1HWW2JFV"
+  "origen": "https://pixabay.com/photos/computer-business-typing-keyboard-1149148/",
+  "autor": "Free-Photos",
+  "licencia": "Pixabay"
  },
  "salud-odontologia": {
-  "url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvZmlsZXMvd2Vic2l0ZS8yMDI0LTAyL3djcGJ3NDgzc3MtaW1hZ2UuanBn.jpg",
-  "licencia": "cc0",
-  "origen": "https://www.rawpixel.com/image/13999063/anxious-patient-dentists-chair-wood-engraving-after-ctw-1893"
+  "origen": "https://pixabay.com/photos/dentist-operation-teeth-lamp-4373290/",
+  "autor": "Movidagrafica",
+  "licencia": "Pixabay"
  },
  "salud-farmacias": {
-  "url": "https://live.staticflickr.com/65535/53879760741_10e35acdc8_b.jpg",
-  "licencia": "cc0",
-  "origen": "https://www.flickr.com/photos/200781279@N05/53879760741"
+  "origen": "https://pixabay.com/photos/medications-tablets-medicine-cure-1853400/",
+  "autor": "Pexels",
+  "licencia": "Pixabay"
+ },
+ "belleza-spa-y-masajes": {
+  "origen": "https://pixabay.com/photos/hands-massage-treatment-fingers-1327811/",
+  "autor": "andreas160578",
+  "licencia": "Pixabay"
+ },
+ "salud-opticas": {
+  "origen": "https://pixabay.com/photos/books-old-vintage-grunge-pile-2818949/",
+  "autor": "No-longer-here",
+  "licencia": "Pixabay"
+ },
+ "salud-psicologia": {
+  "origen": "https://pixabay.com/photos/doctor-patient-consultation-5710152/",
+  "autor": "Maximilianovich",
+  "licencia": "Pixabay"
+ },
+ "salud-clinicas-y-hospitales": {
+  "origen": "https://pixabay.com/photos/treatment-hospital-clinic-medicine-4099432/",
+  "autor": "fernandozhiminaicela",
+  "licencia": "Pixabay"
+ },
+ "salud-laboratorios": {
+  "origen": "https://pixabay.com/photos/analysis-biochemistry-biologist-2030265/",
+  "autor": "Kost9n4",
+  "licencia": "Pixabay"
+ },
+ "salud-medicos-y-especialistas": {
+  "origen": "https://pixabay.com/photos/surgery-hospital-doctor-care-1822458/",
+  "autor": "sasint",
+  "licencia": "Pixabay"
+ },
+ "comida": {
+  "origen": "https://pixabay.com/photos/food-dishes-restaurant-meal-menu-1050813/",
+  "autor": "karriezhu",
+  "licencia": "Pixabay"
+ },
+ "comida-pizzerias": {
+  "origen": "https://pixabay.com/photos/pizza-plate-food-cheese-lunch-3010062/",
+  "autor": "zuzi99",
+  "licencia": "Pixabay"
+ },
+ "comida-comidas-rapidas": {
+  "origen": "https://pixabay.com/photos/burger-hamburger-bbq-food-3442227/",
+  "autor": "RitaE",
+  "licencia": "Pixabay"
+ },
+ "comida-panaderias": {
+  "origen": "https://pixabay.com/photos/bread-slices-organic-healthy-5671124/",
+  "autor": "sofi5t",
+  "licencia": "Pixabay"
+ },
+ "comida-postres-y-helados": {
+  "origen": "https://pixabay.com/photos/strawberry-ice-cream-strawberries-2239377/",
+  "autor": "silviarita",
+  "licencia": "Pixabay"
+ },
+ "comida-cafes": {
+  "origen": "https://pixabay.com/photos/coffee-milk-sugar-cup-of-coffee-563797/",
+  "autor": "shixugang",
+  "licencia": "Pixabay"
+ },
+ "comida-bares": {
+  "origen": "https://pixabay.com/photos/woman-model-cocktail-drink-wine-1064664/",
+  "autor": "Concord90",
+  "licencia": "Pixabay"
+ },
+ "comida-restaurantes": {
+  "origen": "https://pixabay.com/photos/ikea-table-dining-chair-lamp-4048225/",
+  "autor": "tianya1223",
+  "licencia": "Pixabay"
+ },
+ "tiendas": {
+  "origen": "https://pixabay.com/photos/apparel-boutique-bags-shoes-shop-1850804/",
+  "autor": "Pexels",
+  "licencia": "Pixabay"
+ },
+ "tiendas-mercados": {
+  "origen": "https://pixabay.com/photos/fruit-plums-fruit-market-1004887/",
+  "autor": "JillWellington",
+  "licencia": "Pixabay"
+ },
+ "tiendas-calzado": {
+  "origen": "https://pixabay.com/photos/footwear-leather-shoes-oxfords-1838767/",
+  "autor": "Pexels",
+  "licencia": "Pixabay"
+ },
+ "tiendas-ropa": {
+  "origen": "https://pixabay.com/photos/hangers-clothing-shopping-market-1850082/",
+  "autor": "Pexels",
+  "licencia": "Pixabay"
+ },
+ "tiendas-joyerias": {
+  "origen": "https://pixabay.com/photos/wedding-rings-engagement-rings-3611277/",
+  "autor": "qimono",
+  "licencia": "Pixabay"
+ },
+ "tiendas-ferreterias": {
+  "origen": "https://pixabay.com/photos/confused-muddled-illogical-880735/",
+  "autor": "stevepb",
+  "licencia": "Pixabay"
+ },
+ "tiendas-hogar-y-muebles": {
+  "origen": "https://pixabay.com/photos/chairs-floor-furniture-indoors-2181947/",
+  "autor": "Pexels",
+  "licencia": "Pixabay"
+ },
+ "tiendas-tecnologia": {
+  "origen": "https://pixabay.com/photos/office-business-accountant-620822/",
+  "autor": "Firmbee",
+  "licencia": "Pixabay"
+ },
+ "tiendas-papelerias": {
+  "origen": "https://pixabay.com/photos/colorful-pencils-submerged-2137080/",
+  "autor": "Myriams-Fotos",
+  "licencia": "Pixabay"
+ },
+ "tiendas-flores-y-regalos": {
+  "origen": "https://pixabay.com/photos/flowers-bouquet-stairs-260897/",
+  "autor": "Olessya",
+  "licencia": "Pixabay"
+ },
+ "tiendas-licoreras": {
+  "origen": "https://pixabay.com/photos/wines-glasses-wine-glasses-stemware-1761613/",
+  "autor": "AS_Photography",
+  "licencia": "Pixabay"
+ },
+ "transporte": {
+  "origen": "https://pixabay.com/photos/bird-traffic-light-urban-bird-9563848/",
+  "autor": "Javaistan",
+  "licencia": "Pixabay"
+ },
+ "transporte-lavaderos": {
+  "origen": "https://pixabay.com/photos/wash-a-car-car-blue-business-clean-1822415/",
+  "autor": "sasint",
+  "licencia": "Pixabay"
+ },
+ "transporte-estaciones-de-servicio": {
+  "origen": "https://pixabay.com/photos/filling-station-gas-gas-station-1839760/",
+  "autor": "Pexels",
+  "licencia": "Pixabay"
+ },
+ "transporte-talleres-y-vehiculos": {
+  "origen": "https://pixabay.com/photos/man-car-repair-car-repair-362150/",
+  "autor": "RyanMcGuire",
+  "licencia": "Pixabay"
+ },
+ "transporte-viajes-y-turismo": {
+  "origen": "https://pixabay.com/photos/woman-mysterious-field-road-meadow-5718089/",
+  "autor": "Sunriseforever",
+  "licencia": "Pixabay"
+ },
+ "transporte-transporte-y-envios": {
+  "origen": "https://pixabay.com/photos/parcels-packages-delivery-box-2484036/",
+  "autor": "harshahars",
+  "licencia": "Pixabay"
+ },
+ "hospedaje": {
+  "origen": "https://pixabay.com/photos/bed-hotel-luxurious-bedroom-4416515/",
+  "autor": "Engin_Akyurt",
+  "licencia": "Pixabay"
+ },
+ "hospedaje-hoteles-y-hostales": {
+  "origen": "https://pixabay.com/photos/bedroom-interior-design-bed-room-5664221/",
+  "autor": "peterweideman",
+  "licencia": "Pixabay"
+ },
+ "deporte": {
+  "origen": "https://pixabay.com/photos/football-soccer-sport-ball-field-3471371/",
+  "autor": "pixel2013",
+  "licencia": "Pixabay"
+ },
+ "deporte-gimnasios": {
+  "origen": "https://pixabay.com/photos/physiotherapy-weight-training-595529/",
+  "autor": "stevepb",
+  "licencia": "Pixabay"
+ },
+ "deporte-canchas-y-clubes": {
+  "origen": "https://pixabay.com/photos/football-grass-ball-green-grass-2778583/",
+  "autor": "derJani",
+  "licencia": "Pixabay"
+ },
+ "entretenimiento": {
+  "origen": "https://pixabay.com/photos/audience-backlit-concert-crowd-1850119/",
+  "autor": "Pexels",
+  "licencia": "Pixabay"
+ },
+ "entretenimiento-discotecas": {
+  "origen": "https://pixabay.com/photos/hand-turntable-dj-neon-lights-1850120/",
+  "autor": "Pexels",
+  "licencia": "Pixabay"
+ },
+ "entretenimiento-planes-y-eventos": {
+  "origen": "https://pixabay.com/photos/movie-theater-curtain-theatre-movie-4609877/",
+  "autor": "onkelglocke",
+  "licencia": "Pixabay"
+ },
+ "educacion": {
+  "origen": "https://pixabay.com/photos/merry-christmas-kids-girls-writing-1093758/",
+  "autor": "klimkin",
+  "licencia": "Pixabay"
+ },
+ "educacion-academias": {
+  "origen": "https://pixabay.com/photos/language-school-team-interns-834138/",
+  "autor": "Sprachschuleaktiv",
+  "licencia": "Pixabay"
+ },
+ "educacion-conduccion": {
+  "origen": "https://pixabay.com/photos/navigation-car-drive-road-gps-1048294/",
+  "autor": "DariuszSankowski",
+  "licencia": "Pixabay"
+ },
+ "educacion-idiomas": {
+  "origen": "https://pixabay.com/photos/girl-english-dictionary-read-2771936/",
+  "autor": "libellule789",
+  "licencia": "Pixabay"
+ },
+ "educacion-jardines-infantiles": {
+  "origen": "https://pixabay.com/photos/teddy-stuffed-animal-fun-toy-4163734/",
+  "autor": "Alexas_Fotos",
+  "licencia": "Pixabay"
+ },
+ "educacion-universidades": {
+  "origen": "https://pixabay.com/photos/library-books-bookshelves-bookcases-1147815/",
+  "autor": "ElasticComputeFarm",
+  "licencia": "Pixabay"
+ },
+ "educacion-colegios-e-institutos": {
+  "origen": "https://pixabay.com/photos/education-student-boy-classroom-3670453/",
+  "autor": "JhonDL",
+  "licencia": "Pixabay"
+ },
+ "mascotas": {
+  "origen": "https://pixabay.com/photos/pets-cat-dog-animals-mammals-3715733/",
+  "autor": "huoadg5888",
+  "licencia": "Pixabay"
+ },
+ "mascotas-veterinarias": {
+  "origen": "https://pixabay.com/photos/veterinarian-figure-cute-fun-jobs-2527316/",
+  "autor": "Alexas_Fotos",
+  "licencia": "Pixabay"
+ },
+ "mascotas-tiendas-y-peluqueria-canina": {
+  "origen": "https://pixabay.com/photos/dog-puppy-bath-water-person-girl-237193/",
+  "autor": "liilxliil",
+  "licencia": "Pixabay"
+ },
+ "servicios": {
+  "origen": "https://pixabay.com/photos/office-notes-notepad-entrepreneur-620817/",
+  "autor": "Firmbee",
+  "licencia": "Pixabay"
+ },
+ "servicios-lavanderias": {
+  "origen": "https://pixabay.com/photos/laundry-saloon-laundry-person-567951/",
+  "autor": "RyanMcGuire",
+  "licencia": "Pixabay"
+ },
+ "servicios-abogados": {
+  "origen": "https://pixabay.com/photos/hammer-libra-dish-justice-law-802301/",
+  "autor": "succo",
+  "licencia": "Pixabay"
+ },
+ "servicios-finanzas-y-contabilidad": {
+  "origen": "https://pixabay.com/photos/calculator-calculation-insurance-385506/",
+  "autor": "stevepb",
+  "licencia": "Pixabay"
+ },
+ "servicios-inmobiliarias": {
+  "origen": "https://pixabay.com/photos/keys-open-locks-security-unlock-525732/",
+  "autor": "stevepb",
+  "licencia": "Pixabay"
+ },
+ "servicios-publicidad-e-impresion": {
+  "origen": "https://pixabay.com/photos/news-daily-newspaper-press-1172463/",
+  "autor": "652234",
+  "licencia": "Pixabay"
+ },
+ "servicios-reparaciones-y-hogar": {
+  "origen": "https://pixabay.com/photos/spanner-tool-wrench-equipment-3013129/",
+  "autor": "chrisreadingfoto",
+  "licencia": "Pixabay"
  }
 }
