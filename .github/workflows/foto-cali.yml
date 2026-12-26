@@ -6,55 +6,29 @@ on:
 permissions:
   contents: write
 jobs:
-  fotos:
+  foto:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: pip install pillow
       - run: |
+          curl -fL --retry 5 --retry-delay 15 --retry-all-errors -A "UNO/1.0 (https://github.com/infopronto-maker/UNO)" -o original.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/Estatua_de_Cristo_Rey_-_Cali,_Colombia.jpg"
           cat > foto.py << 'FIN'
-          import io, json, os, re, time, urllib.parse, urllib.request
-          from PIL import Image, ImageOps
-
-          UA = {'User-Agent': 'UNO-directorio/1.0 (https://github.com/infopronto-maker/UNO)'}
-          def bajar(url):
-              return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90).read()
-
-          os.makedirs('img/opciones', exist_ok=True)
-          vistas, creditos = set(), []
-          for texto in ['Cristo Rey Cali', 'Monumento Cristo Rey Cali', 'Cali Colombia panorama']:
-              p = {'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6,
-                   'gsrsearch': texto + ' filetype:bitmap', 'gsrlimit': 40, 'prop': 'imageinfo',
-                   'iiprop': 'url|size|mime|extmetadata', 'iiurlwidth': 3840}
-              r = json.loads(bajar('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p)))
-              paginas = sorted(r.get('query', {}).get('pages', {}).values(), key=lambda x: x.get('index', 99))
-              for pag in paginas:
-                  if len(creditos) == 3: break
-                  i = pag['imageinfo'][0]
-                  m = i.get('extmetadata', {})
-                  lic = m.get('LicenseShortName', {}).get('value', '')
-                  if pag['title'] in vistas or i['mime'] != 'image/jpeg': continue
-                  if i['width'] < 2400 or i['height'] < 1350 or i['width'] < i['height'] * 1.2: continue
-                  if not re.match(r'(CC0|Public domain|CC BY(-SA)? \d)', lic, re.I): continue
-                  vistas.add(pag['title'])
-                  try:
-                      foto = Image.open(io.BytesIO(bajar(i.get('thumburl') or i['url']))).convert('RGB')
-                  except Exception as e:
-                      print(e); continue
-                  n = len(creditos) + 1
-                  ImageOps.fit(foto, (2400, 1350), Image.LANCZOS).save(f'img/opciones/cali-{n}.jpg', quality=85, optimize=True, progressive=True)
-                  autor = re.sub('<[^>]+>', '', m.get('Artist', {}).get('value', 'Autor desconocido')).strip()
-                  creditos.append(f"{n}. {autor} | {lic} | {i['descriptionurl']}")
-                  time.sleep(3)
-          if not creditos: raise SystemExit('No se encontraron fotos')
-          open('img/opciones/cali.txt', 'w').write('\n'.join(creditos) + '\n')
-          print(creditos)
+          import os
+          from PIL import Image, ImageOps, ImageDraw, ImageFont
+          os.makedirs('img', exist_ok=True)
+          foto = ImageOps.exif_transpose(Image.open('original.jpg')).convert('RGB')
+          foto = ImageOps.fit(foto, (2400, 1350), Image.LANCZOS, centering=(0.5, 0.35))
+          d = ImageDraw.Draw(foto)
+          d.text((2360, 1220), 'Foto: Reg Natarajan · CC BY 2.0', font=ImageFont.load_default(size=34),
+                 fill='white', anchor='rs', stroke_width=2, stroke_fill='black')
+          foto.save('img/ciudad-cali.jpg', quality=85, optimize=True, progressive=True)
           FIN
           python foto.py
       - run: |
           git config user.name "uno-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add img/opciones
-          git commit -m "Opciones de foto Cali" || exit 0
+          git add -f img/ciudad-cali.jpg
+          git commit -m "Foto de Cali" || exit 0
           git pull --rebase
           git push
