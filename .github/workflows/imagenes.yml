@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       rehacer:
-        description: 'Nombres a cambiar, separados por coma'
+        description: 'Vacio = todas. O nombres separados por coma'
         required: false
 
 permissions:
@@ -23,42 +23,43 @@ jobs:
       - name: Buscar imagenes
         env:
           REHACER: ${{ inputs.rehacer }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
         run: |
           cat > /tmp/img.py <<'EOF'
-          import io, json, os, random, re, time, unicodedata, urllib.request, urllib.parse, urllib.error
+          import io, json, os, random, re, sys, time, unicodedata, urllib.request, urllib.parse, urllib.error
           from PIL import Image, ImageOps, ImageDraw
 
           LISTA = """
-          Belleza||beauty cosmetics
-          Belleza|Barberías|barber shop
-          Belleza|Uñas|nail polish manicure
-          Belleza|Peluquerías|hair salon
-          Belleza|Tatuajes|tattoo machine
-          Belleza|Spa y masajes|spa stones towels
-          Belleza|Salones de belleza|makeup brushes
-          Salud||stethoscope
-          Salud|Odontología|dentist chair
-          Salud|Farmacias|pharmacy shelves
-          Salud|Ópticas|eyeglasses store
-          Salud|Psicología|therapy office armchair
-          Salud|Clínicas y hospitales|hospital corridor
-          Salud|Laboratorios|laboratory test tubes
-          Salud|Médicos y especialistas|medical office
+          Belleza||cosmetics makeup
+          Belleza|Barberías|barber haircut
+          Belleza|Uñas|manicure nails
+          Belleza|Peluquerías|hairdresser salon
+          Belleza|Tatuajes|tattoo artist
+          Belleza|Spa y masajes|spa massage
+          Belleza|Salones de belleza|beauty salon
+          Salud||stethoscope doctor
+          Salud|Odontología|dentist
+          Salud|Farmacias|pharmacy
+          Salud|Ópticas|eyeglasses
+          Salud|Psicología|psychologist therapy
+          Salud|Clínicas y hospitales|hospital
+          Salud|Laboratorios|laboratory
+          Salud|Médicos y especialistas|doctor patient
           Comida||food table
           Comida|Pizzerías|pizza
           Comida|Comidas rápidas|hamburger fries
           Comida|Panaderías|bakery bread
           Comida|Postres y helados|ice cream dessert
-          Comida|Cafés|cup of coffee
-          Comida|Bares|bar counter drinks
-          Comida|Restaurantes|restaurant table
-          Tiendas||shop storefront
+          Comida|Cafés|coffee cup cafe
+          Comida|Bares|cocktail bar
+          Comida|Restaurantes|restaurant interior
+          Tiendas||shopping store
           Tiendas|Mercados|fruit market
-          Tiendas|Calzado|shoes display
-          Tiendas|Ropa|clothing rack
+          Tiendas|Calzado|shoes store
+          Tiendas|Ropa|clothing store
           Tiendas|Joyerías|jewelry rings
           Tiendas|Ferreterías|hardware tools
-          Tiendas|Hogar y muebles|living room furniture
+          Tiendas|Hogar y muebles|furniture living room
           Tiendas|Tecnología|laptop smartphone
           Tiendas|Papelerías|stationery pencils
           Tiendas|Flores y regalos|flower bouquet
@@ -66,42 +67,40 @@ jobs:
           Transporte||city traffic
           Transporte|Lavaderos|car wash
           Transporte|Estaciones de servicio|gas station
-          Transporte|Talleres y vehículos|car repair workshop
-          Transporte|Viajes y turismo|suitcase travel
-          Transporte|Transporte y envíos|delivery boxes
+          Transporte|Talleres y vehículos|car mechanic
+          Transporte|Viajes y turismo|travel suitcase
+          Transporte|Transporte y envíos|delivery package
           Hospedaje||hotel room
           Hospedaje|Hoteles y hostales|hotel bed
           Deporte||sports balls
-          Deporte|Gimnasios|gym dumbbells
+          Deporte|Gimnasios|gym fitness
           Deporte|Canchas y clubes|soccer field
           Entretenimiento||concert lights
-          Entretenimiento|Discotecas|disco ball
-          Entretenimiento|Planes y eventos|cinema seats
-          Educación||books classroom
-          Educación|Academias|beauty training mannequin
-          Educación|Conducción|steering wheel
-          Educación|Idiomas|dictionary
-          Educación|Jardines infantiles|children toys blocks
+          Entretenimiento|Discotecas|nightclub party
+          Entretenimiento|Planes y eventos|cinema theater
+          Educación||classroom books
+          Educación|Academias|students course
+          Educación|Conducción|driving steering wheel
+          Educación|Idiomas|dictionary language
+          Educación|Jardines infantiles|children toys
           Educación|Universidades|university library
-          Educación|Colegios e institutos|classroom desks
+          Educación|Colegios e institutos|school classroom
           Mascotas||dog and cat
-          Mascotas|Veterinarias|veterinarian dog
+          Mascotas|Veterinarias|veterinarian
           Mascotas|Tiendas y peluquería canina|dog grooming
           Servicios||office desk
-          Servicios|Lavanderías|washing machines laundry
-          Servicios|Abogados|law books gavel
-          Servicios|Finanzas y contabilidad|calculator coins
+          Servicios|Lavanderías|laundry washing machine
+          Servicios|Abogados|lawyer gavel
+          Servicios|Finanzas y contabilidad|accounting calculator
           Servicios|Inmobiliarias|house keys
           Servicios|Publicidad e impresión|printing press
-          Servicios|Reparaciones y hogar|toolbox
-          Ciudad|cali|Cali Colombia
-          Ciudad|bogota|Bogota skyline
-          Ciudad|medellin|Medellin Colombia
-          Ciudad|barranquilla|Barranquilla Colombia
-          Ciudad|cartagena|Cartagena Colombia
+          Servicios|Reparaciones y hogar|toolbox repair
           """
 
-          UA = {'User-Agent': 'uno-directorio/1.0 (github.com/infopronto-maker/UNO)'}
+          KEY = os.environ.get('PIXABAY_KEY', '').strip()
+          if not KEY: sys.exit('Falta el secreto PIXABAY_KEY')
+          UA = {'User-Agent': 'Mozilla/5.0 (compatible; uno-directorio/1.0)'}
+
           def clave(s):
               s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
               return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
@@ -116,37 +115,41 @@ jobs:
               creditos = json.load(open('img/creditos.json'))
           except Exception:
               creditos = {}
-          nombres = []
+
+          nombres, usadas, nuevas, fallas = [], set(), 0, []
           for linea in LISTA.strip().splitlines():
               cat, sub, busca = [x.strip() for x in linea.strip().split('|')]
               nombre = clave(cat) + ('-' + clave(sub) if sub else '')
               nombres.append(nombre)
               destino = 'img/%s.jpg' % nombre
-              if os.path.exists(destino) and nombre not in rehacer: continue
-              url = 'https://api.openverse.org/v1/images/?' + urllib.parse.urlencode(
-                  {'q': busca, 'license': 'cc0,pdm', 'category': 'photograph', 'page_size': 20})
-              time.sleep(4)
+              if rehacer and nombre not in rehacer: continue
+              url = 'https://pixabay.com/api/?' + urllib.parse.urlencode(
+                  {'key': KEY, 'q': busca, 'image_type': 'photo', 'safesearch': 'true',
+                   'min_width': 1280, 'min_height': 800, 'per_page': 30})
+              time.sleep(1.5)
               try:
-                  res = json.loads(bajar(url))['results']
+                  res = json.loads(bajar(url))['hits']
               except urllib.error.HTTPError as e:
-                  if e.code == 429:
-                      print('Limite diario alcanzado. Vuelva a ejecutar manana.'); break
-                  print(nombre, 'error', e.code); continue
-              except Exception as e:
-                  print(nombre, 'error', e); continue
-              if nombre in rehacer: random.shuffle(res)
+                  if e.code in (400, 401, 403): sys.exit('Pixabay rechazo la clave o la consulta: %s' % e.code)
+                  fallas.append(nombre); continue
+              except Exception:
+                  fallas.append(nombre); continue
+              if rehacer:
+                  res = res[:15]; random.shuffle(res)
               for x in res:
-                  if x.get('url') == creditos.get(nombre, {}).get('url'): continue
-                  if (x.get('width') or 0) < 600 or (x.get('height') or 0) < 600: continue
+                  if x['id'] in usadas: continue
+                  if rehacer and x['pageURL'] == creditos.get(nombre, {}).get('origen'): continue
                   try:
-                      im = Image.open(io.BytesIO(bajar(x['url']))).convert('RGB')
+                      im = Image.open(io.BytesIO(bajar(x['largeImageURL']))).convert('RGB')
                   except Exception:
                       continue
-                  ImageOps.fit(im, (800, 800)).save(destino, 'JPEG', quality=78)
-                  creditos[nombre] = {'url': x.get('url'), 'licencia': x.get('license'), 'origen': x.get('foreign_landing_url')}
-                  print('lista', nombre); break
+                  lado = min(im.width, im.height, 1200)
+                  ImageOps.fit(im, (lado, lado), Image.LANCZOS).save(destino, 'JPEG', quality=85, optimize=True, progressive=True)
+                  creditos[nombre] = {'origen': x['pageURL'], 'autor': x.get('user'), 'licencia': 'Pixabay'}
+                  usadas.add(x['id']); nuevas += 1
+                  print('lista', nombre, lado); break
               else:
-                  print('sin imagen', nombre)
+                  fallas.append(nombre)
 
           json.dump(creditos, open('img/creditos.json', 'w'), indent=1)
           hay = [n for n in nombres if os.path.exists('img/%s.jpg' % n)]
@@ -157,7 +160,8 @@ jobs:
               hoja.paste(Image.open('img/%s.jpg' % n).resize((196, 196)), (x + 2, y + 2))
               d.text((x + 4, y + 204), n[:32], fill='black')
           hoja.save('img/muestra.jpg', quality=80)
-          print('Imagenes:', len(hay), 'de', len(nombres))
+          print('Nuevas:', nuevas, '| Sin cambiar por falla:', fallas)
+          if not nuevas: sys.exit('No se cambio ninguna imagen')
           EOF
           python /tmp/img.py
       - name: Guardar y publicar
