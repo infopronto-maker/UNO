@@ -1,0 +1,126 @@
+name: Conteo
+on:
+  workflow_dispatch:
+
+jobs:
+  contar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install overturemaps
+      - name: Contar
+        run: |
+          cat > /tmp/c.py <<'EOF'
+          import json, glob, re, os, math, time, difflib, subprocess, unicodedata, urllib.request, urllib.parse
+          from concurrent.futures import ThreadPoolExecutor
+
+          def limpio(s):
+              s = unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]+', ' ', s).strip()
+
+          def celulares(texto):
+              out = set()
+              for t in re.findall(r'(?<!\d)(?:\+?57[\s().-]*)?3\d{2}[\s().-]*\d{3}[\s().-]*\d{4}(?!\d)', texto or ''):
+                  out.add(re.sub(r'\D', '', t)[-10:])
+              return out
+
+          mios = {}
+          for a in glob.glob('datos/co/bucaramanga/?.json'):
+              for f in json.load(open(a, encoding='utf-8')):
+                  mios[f[0]] = f
+
+          subprocess.run(['overturemaps', 'download', '--bbox=-73.18,7.06,-73.08,7.17', '-f', 'geojsonseq',
+                          '--type=place', '-o', '/tmp/o.jsonl'], check=True)
+          extra = {}
+          for linea in open('/tmp/o.jsonl', encoding='utf-8'):
+              linea = linea.strip().lstrip('\x1e')
+              if not linea: continue
+              x = json.loads(linea)
+              p = x.get('properties') or {}
+              nombre = (p.get('names') or {}).get('primary') or ''
+              i = x.get('id') or p.get('id') or ''
+              slug = (limpio(nombre).replace(' ', '-')[:50].strip('-') or 'negocio') + '-' + limpio(i).replace(' ', '-')[-6:]
+              if slug in mios:
+                  extra[slug] = (p.get('emails') or [], p.get('websites') or [], p.get('socials') or [])
+
+          q = '[out:json][timeout:120];nwr["name"](7.06,-73.18,7.17,-73.08);out center tags;'
+          osm = None
+          for intento in range(4):
+              try:
+                  r = urllib.request.Request('https://overpass-api.de/api/interpreter',
+                        data=urllib.parse.urlencode({'data': q}).encode(), headers={'User-Agent': 'uno-conteo/1.0 (github.com/infopronto-maker/UNO)'})
+                  osm = json.load(urllib.request.urlopen(r, timeout=180))['elements']
+                  break
+              except Exception as e:
+                  print('OpenStreetMap error', e); time.sleep(60)
+          if osm is None: raise SystemExit('OpenStreetMap no respondio. Ejecute de nuevo mas tarde.')
+
+          puntos, tel_osm = [], set()
+          for e in osm:
+              t = e.get('tags', {})
+              cels = celulares(' ; '.join(t.get(k, '') for k in ('phone', 'contact:phone', 'mobile', 'contact:mobile', 'contact:whatsapp')))
+              tel_osm |= cels
+              c = e.get('center') or e
+              if 'lat' in c:
+                  puntos.append((limpio(t['name']), c['lat'], c['lon'], cels))
+
+          def mismo(f):
+              n = limpio(f[1])
+              for nombre, lat, lon, cels in puntos:
+                  d = math.hypot((lat - f[5]) * 111000, (lon - f[6]) * 110400)
+                  if d < 100 and (n == nombre or difflib.SequenceMatcher(None, n, nombre).ratio() >= 0.85):
+                      return cels
+              return None
+
+          REDES = ('facebook.', 'instagram.', 'tiktok.', 'youtube.', 'wa.me', 'whatsapp.', 'linktr.ee')
+          def web_propia(slug):
+              for u in extra.get(slug, ([], [], []))[1]:
+                  if not any(r in u for r in REDES): return u
+              return None
+
+          def revisar(slug):
+              u = web_propia(slug)
+              try:
+                  r = urllib.request.Request(u, headers={'User-Agent': 'uno-conteo/1.0'})
+                  with urllib.request.urlopen(r, timeout=10) as s:
+                      html = s.read(600000).decode('utf-8', 'ignore')
+              except Exception:
+                  return slug, False, False
+              correos = extra[slug][0]
+              return slug, mios[slug][7] in celulares(html), any(c.lower() in html.lower() for c in correos)
+
+          con_web = [s for s in mios if web_propia(s)]
+          with ThreadPoolExecutor(10) as ex:
+              webs = list(ex.map(revisar, con_web))
+          en_web = {s for s, tel, _ in webs if tel}
+          correo_web = sum(1 for _, _, c in webs if c)
+
+          en_osm, tel_igual, conflicto = 0, set(), 0
+          for s, f in mios.items():
+              cels = mismo(f)
+              if cels is not None:
+                  en_osm += 1
+                  if cels and f[7] not in cels: conflicto += 1
+              if f[7] in tel_osm: tel_igual.add(s)
+
+          filas = [
+              ('Negocios de UNO en Bucaramanga', len(mios)),
+              ('Con correo', sum(1 for s in mios if extra.get(s, ([], [], []))[0])),
+              ('Con pagina web propia', len(con_web)),
+              ('Con redes sociales', sum(1 for s in mios if extra.get(s, ([], [], []))[2])),
+              ('Tambien estan en OpenStreetMap', en_osm),
+              ('Telefono igual en OpenStreetMap', len(tel_igual)),
+              ('Telefono igual en su pagina web', len(en_web)),
+              ('CONFIRMADOS en 2 fuentes', len(tel_igual | en_web)),
+              ('Telefono distinto en OpenStreetMap', conflicto),
+              ('Correo visto tambien en su web', correo_web),
+          ]
+          texto = '| Dato | Cantidad |\n|---|---|\n' + ''.join('| %s | %d |\n' % f for f in filas)
+          print(texto)
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(texto)
+          EOF
+          python /tmp/c.py
