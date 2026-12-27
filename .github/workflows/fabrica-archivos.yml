@@ -1,0 +1,130 @@
+name: Fabrica archivos
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  crear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install overturemaps
+      - name: Crear archivos
+        env:
+          SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}
+        run: |
+          cat > /tmp/f.py <<'EOF'
+          import json, os, re, shutil, subprocess, datetime, unicodedata, urllib.request, collections
+
+          CIUDAD, NOMBRE, BBOX = 'bucaramanga', 'Bucaramanga', '-73.18,7.06,-73.08,7.17'
+          VECINOS = r'floridablanca|giron|piedecuesta'
+          SB = 'https://htnwqazenpsveduqdiej.supabase.co/rest/v1/'
+          KEY = os.environ.get('SUPABASE_SECRET', '').strip()
+          if not KEY: raise SystemExit('Falta el secreto SUPABASE_SECRET en este repositorio')
+
+          req = urllib.request.Request(SB + 'categorias?select=patron,categoria,subcategoria&order=orden',
+                                       headers={'apikey': KEY, 'User-Agent': 'uno-fabrica'})
+          with urllib.request.urlopen(req) as r:
+              REGLAS = json.load(r)
+          if len(REGLAS) < 40: raise SystemExit('No estan las reglas de categorias')
+
+          GRUPOS = (('food', 'Comida'), ('health', 'Salud'), ('lifestyle', 'Servicios'),
+              ('shopping', 'Tiendas'), ('travel', 'Transporte'), ('lodging', 'Hospedaje'),
+              ('sport', 'Deporte'), ('arts', 'Entretenimiento'), ('education', 'Educación'),
+              ('services', 'Servicios'))
+
+          def limpio(s):
+              s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+
+          def celular(tels):
+              for t in (tels or []):
+                  d = re.sub(r'\D', '', str(t))
+                  if re.fullmatch(r'(57)?3\d{9}', d): return d[-10:]
+              return None
+
+          def categoria(p):
+              tax = p.get('taxonomy') or {}
+              t = '%s %s' % (tax.get('primary') or '', p.get('basic_category') or '')
+              arriba = (tax.get('hierarchy') or [''])[0].lower()
+              if not arriba or re.search(r'government|community|cultural|geographic', arriba): return None
+              for r in REGLAS:
+                  if re.search(r['patron'], t):
+                      if r['categoria'] == 'Belleza' and re.search(r'suppl|equipment|wholesal', t): continue
+                      return (r['categoria'], r['subcategoria'])
+              for clave, nombre in GRUPOS:
+                  if clave in arriba: return (nombre, 'Otros')
+              return None
+
+          subprocess.run(['overturemaps', 'download', '--bbox=' + BBOX, '-f', 'geojsonseq',
+                          '--type=place', '-o', '/tmp/c.jsonl'], check=True)
+
+          try:
+              retirados = set(open('datos/retirados.txt').read().split())
+          except FileNotFoundError:
+              retirados = set()
+
+          hallados, usos = [], collections.Counter()
+          for linea in open('/tmp/c.jsonl', encoding='utf-8'):
+              linea = linea.strip().lstrip('\x1e')
+              if not linea: continue
+              x = json.loads(linea)
+              p = x.get('properties') or {}
+              nombre = ((p.get('names') or {}).get('primary') or '').strip()
+              if not nombre or 'closed' in (p.get('operating_status') or ''): continue
+              d = (p.get('addresses') or [{}])[0]
+              if d.get('country') not in (None, 'CO'): continue
+              cel = celular(p.get('phones'))
+              if cel: usos[cel] += 1
+              if re.search(VECINOS, limpio(d.get('locality') or '')): continue
+              calle = (d.get('freeform') or '').strip()
+              if not cel or (p.get('confidence') or 0) < 0.9 or not calle: continue
+              cat = categoria(p)
+              if not cat: continue
+              lng, lat = x['geometry']['coordinates'][:2]
+              redes = {}
+              for u in (p.get('socials') or []):
+                  for k, patron in (('fb', 'facebook.com'), ('ig', 'instagram.com'), ('tt', 'tiktok.com'), ('yt', 'youtube.com')):
+                      if patron in u: redes.setdefault(k, u)
+              slug = (limpio(nombre)[:50].strip('-') or 'negocio') + '-' + limpio(x.get('id') or p.get('id'))[-6:]
+              hallados.append([slug, nombre, cat[0], cat[1], calle, round(lat, 5), round(lng, 5), cel, redes])
+
+          filas = [f for f in hallados if usos[f[7]] == 1 and f[0] not in retirados]
+          if not filas: raise SystemExit('No salio ningun negocio')
+
+          # Un archivo por la ultima letra de la direccion: la ficha solo lee uno
+          grupos = collections.defaultdict(list)
+          for f in filas:
+              grupos[f[0][-1]].append(f)
+          base = 'datos/co/' + CIUDAD
+          shutil.rmtree(base, ignore_errors=True)
+          os.makedirs(base)
+          def guardar(ruta, obj):
+              with open(ruta, 'w', encoding='utf-8') as s:
+                  json.dump(obj, s, ensure_ascii=False, separators=(',', ':'))
+          for letra, g in grupos.items():
+              guardar('%s/%s.json' % (base, letra), g)
+          guardar(base + '/indice.json', {'ciudad': NOMBRE, 'negocios': len(filas),
+              'fecha': datetime.date.today().isoformat(), 'fuente': 'Overture Maps'})
+
+          peso = sum(os.path.getsize(os.path.join(base, a)) for a in os.listdir(base))
+          print('NEGOCIOS:', len(filas), '| PESO TOTAL KB:', peso // 1024, '| BYTES POR NEGOCIO:', peso // len(filas))
+          EOF
+          python /tmp/f.py
+      - name: Guardar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name uno-bot
+          git config user.email uno-bot@users.noreply.github.com
+          git add datos
+          git diff --cached --quiet || git commit -m "Datos por ciudad"
+          git pull --rebase && git push
+          gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds
